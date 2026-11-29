@@ -4,7 +4,7 @@
       全部成功才 skipWaiting（全文件唯一一处）；任一失败 → 清理本版半成品缓存并 rethrow（新版作废，旧版继续服务）。
    R2 激活命名空间清理——仅删除本项目旧版本缓存 /^yilin-english-v\d+$/，不影响其他项目缓存。
    版本升级时改 CACHE 号即可（v39 → v40）。 */
-var CACHE = 'yilin-english-v40';
+var CACHE = 'yilin-english-v41';
 var OWN_OLD = /^yilin-english-v\d+$/;
 var ASSETS = [
   './',
