@@ -509,6 +509,24 @@ body.ui2 .empty-card { color: var(--u2-ink2); background: var(--u2-surface); bor
 body.ui2 ::-webkit-scrollbar { width: 8px; height: 8px; }
 body.ui2 ::-webkit-scrollbar-thumb { background: var(--u2-line); border-radius: 4px; }
 
+/* ===== 语法视觉教学增强（句子拆解 token + 视觉配对）===== */
+body.ui2 .gwd-row { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 4px 0 2px 26px; }
+body.ui2 .gwd-token {
+  display: inline-block; padding: 3px 9px; border-radius: 8px;
+  background: var(--u2-accent-soft); color: var(--u2-accent); font-size: 13px; font-weight: 600;
+  cursor: pointer; user-select: none; transition: transform .1s, background .15s;
+}
+body.ui2 .gwd-token:active { transform: scale(.95); background: var(--u2-accent); color: #fff; }
+body.ui2 .gwd-token.gwd-hl {
+  background: var(--u2-accent); color: var(--u2-on-fill); font-weight: 800;
+  border: 2px solid var(--u2-accent); padding: 1px 7px;
+}
+body.ui2 .gx-pair-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin: 3px 0; border-radius: 10px; background: var(--u2-accent-soft); }
+body.ui2 .gx-pair-subject { font-weight: 800; color: var(--u2-accent); min-width: 80px; }
+body.ui2 .gx-pair-arrow { color: var(--u2-ink2); font-size: 15px; }
+body.ui2 .gx-pair-verb { font-weight: 800; color: var(--u2-on-fill); background: var(--u2-accent); padding: 2px 10px; border-radius: 6px; }
+body.ui2 .gx-pair-note { font-size: 11px; color: var(--u2-ink2); margin-left: auto; }
+
 /* ===== 沉浸式单词/句型（UI 3.0 模块三 · SentencePop 式）===== */
 body.ui2 .sp-top {
   display: flex; align-items: center; gap: 10px;

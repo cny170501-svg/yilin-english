@@ -134,15 +134,21 @@
       }).join(' ');
 
       var rulesHtml = t.rules.map(function (r, ri) {
-        var ex = (r.examples || []).map(function (e) {
+        var ex = (r.examples || []).map(function (e, ei) {
           var enHtml = esc(e.en);
           if (e.hl && e.hl.length) {
             var hl = e.hl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             enHtml = enHtml.replace(new RegExp('(' + hl + ')', 'gi'), '<b class="hl-word">$1</b>');
           }
+          /* 句子拆解 token：每个单词独立可点，高亮语法重点词 */
+          var tokens = e.en.split(' ').filter(Boolean).map(function (wd, wi) {
+            var isHl = e.hl && e.hl.length && wd.toLowerCase().indexOf(e.hl.toLowerCase()) >= 0;
+            return '<span class="gwd-token' + (isHl ? ' gwd-hl' : '') + '" data-action="gt:play" data-text="' + esc(wd) + '">' + esc(wd) + '</span>';
+          }).join('');
           return '<div class="gex">' +
             '<button class="icon-btn mini" data-action="gt:play" data-text="' + esc(e.en) + '">' + Util.icon("volume", 18) + '</button>' +
             '<span class="gex-en">' + enHtml + '</span>' +
+            '<div class="gwd-row">' + tokens + '</div>' +
             (st.showZh ? '<span class="gex-zh">' + esc(e.zh) + '</span>' : '') +
             '</div>';
         }).join('');
@@ -156,10 +162,34 @@
 
         var tipHtml = r.tip ? '<div class="g-tip">💡 ' + esc(r.tip) + '</div>' : '';
 
+        /* 视觉配对：公式含 → 时自动生成可视化配对行（替代纯文本公式） */
+        var pairingHtml = '';
+        if (r.formula && r.formula.indexOf('→') >= 0) {
+          var pairs = r.formula.split('｜').map(function (p) { return p.trim(); }).filter(Boolean);
+          if (pairs.length > 0 && pairs.length <= 6) {
+            pairingHtml = '<div class="gx-pair-list">' +
+              pairs.map(function (p) {
+                var parts = p.split('→').map(function (s) { return s.trim(); });
+                if (parts.length === 2) {
+                  return '<div class="gx-pair-row">' +
+                    '<span class="gx-pair-subject">' + esc(parts[0]) + '</span>' +
+                    '<span class="gx-pair-arrow">→</span>' +
+                    '<span class="gx-pair-verb">' + esc(parts[1]) + '</span>' +
+                    '</div>';
+                }
+                return '<div class="gx-pair-row"><span>' + esc(p) + '</span></div>';
+              }).join('') +
+              '</div>';
+          }
+        }
+        var formulaHtml = pairingHtml
+          ? '<div class="formula" style="display:none">' + esc(r.formula) + '</div>' + pairingHtml
+          : '<div class="formula">' + esc(r.formula) + '</div>';
+
         return '<section class="card rule-card">' +
           '<div class="rule-head"><span class="rule-no">' + (ri + 1) + '</span>' + esc(r.title) + '</div>' +
           '<div class="rule-explain">' + esc(r.explain) + '</div>' +
-          '<div class="formula">' + esc(r.formula) + '</div>' +
+          formulaHtml +
           ex + wrongHtml + tipHtml +
           renderMiniQuiz(r.quiz, t, ri, st) +
           '</section>';
@@ -191,7 +221,7 @@
         '<button class="btn btn-mini" data-action="gt:pause">⏸ 暂停</button>' +
         '<button class="btn btn-mini" data-action="gt:resume">▶ 继续</button>' +
         '<button class="btn btn-mini" data-action="gt:stop">■ 停止</button>' +
-        '</div><div class="muted small grammar-read-note">中文讲解使用设备中文语音；具体音色取决于浏览器和设备已安装的语音。</div></section>'
+        '</div><div class="muted small grammar-read-note">中文讲解使用设备中文语音；具体音色取决于浏览器和设备已安装的语音。</div></section>' +
 
         '<section class="card scene-card"><div class="card-title">🎯 什么时候用</div>' +
         '<div class="rule-explain">' + esc(t.scene) + '</div></section>' +

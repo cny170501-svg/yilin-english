@@ -156,10 +156,8 @@
       }
       var self = this;
 
-      /* 通道 1：预生成语音包（豆包同款音色） */
-      /* 中文讲解不走英文预生成音频包，直接使用设备对应语言的语音合成 */
-      var allowPack = !opts.lang || /^en(?:[-_]|$)/i.test(opts.lang);
-      var url = allowPack && global.AudioPack ? AudioPack.lookup(text) : null;
+      /* 通道 1：预生成语音包（豆包同款音色，中英文均优先查找；未命中回退设备语音） */
+      var allowPack = true;
       if (url) {
         var done = false;
         var finishAudio = function (fallback) {
