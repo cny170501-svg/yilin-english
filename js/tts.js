@@ -157,7 +157,7 @@
       var self = this;
 
       /* 通道 1：预生成语音包（豆包同款音色，中英文均优先查找；未命中回退设备语音） */
-      var allowPack = true;
+      var url = global.AudioPack ? AudioPack.lookup(text) : null;
       if (url) {
         var done = false;
         var finishAudio = function (fallback) {
