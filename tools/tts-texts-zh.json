@@ -1,0 +1,1459 @@
+{
+ "generatedAt": "2026-12-03T00:00:00.000Z",
+ "total": 363,
+ "note": "语法模块中文朗读清单（YL-TTS-FIX-03）。用法：TTS_API_KEY=你的Key TTS_TEXTS=tools/tts-texts-zh.json node tools/tts-batch.mjs（Key 仅本机 env，不进仓库；生成后随代码提交 audio/*.mp3 与 audio/manifest.js，并 bump SW 版本）。",
+ "texts": [
+  {
+   "text": "be 动词 am / is / are",
+   "from": "grammar:topic-title|t1"
+  },
+  {
+   "text": "介绍自己、介绍别人、描述动物和物品的样子时，都要用到 am / is / are。它们就像中文里的“是”“很”：I am a boy.（我是男孩。）They are cute.（它们很可爱。）",
+   "from": "grammar:scene|t1"
+  },
+  {
+   "text": "am / is / are 怎么选",
+   "from": "grammar:rule-title|t1/0"
+  },
+  {
+   "text": "看主语是谁：I（我）用 am；一个人或一样东西（he / she / it / this / 那个人）用 is；两个及以上或 you / we / they 用 are。",
+   "from": "grammar:rule-explain|t1/0"
+  },
+  {
+   "text": "I → am ｜ he / she / it / 单个人物 → is ｜ we / you / they / 复数 → are",
+   "from": "grammar:formula|t1/0"
+  },
+  {
+   "text": "口诀：我(I)用 am，他/她/它(is)单数，你们我们他们(are)复数。",
+   "from": "grammar:tip|t1/0"
+  },
+  {
+   "text": "I 永远搭配 am，不能用 is。",
+   "from": "grammar:wrong-why|t1/0"
+  },
+  {
+   "text": "我是一个男孩。",
+   "from": "grammar:example-zh|t1/0/0"
+  },
+  {
+   "text": "她是我的英语老师。",
+   "from": "grammar:example-zh|t1/0/1"
+  },
+  {
+   "text": "它们又可爱又胖。",
+   "from": "grammar:example-zh|t1/0/2"
+  },
+  {
+   "text": "选合适的 be 动词",
+   "from": "grammar:quiz-stemzh|t1/0"
+  },
+  {
+   "text": "She 是第三人称单数，用 is。",
+   "from": "grammar:quiz-explain|t1/0"
+  },
+  {
+   "text": "缩写形式：I'm / It's / They're",
+   "from": "grammar:rule-title|t1/1"
+  },
+  {
+   "text": "说话时经常把两个词缩成一个：I am = I'm，It is = It's，They are = They're，That is = That's。意思完全一样，写起来更短。",
+   "from": "grammar:rule-explain|t1/1"
+  },
+  {
+   "text": "看到 's 先想“它等于 is 还是 has”，四年级最常见的是 is。",
+   "from": "grammar:tip|t1/1"
+  },
+  {
+   "text": "They're 已经等于 They are，后面不能再加 is。",
+   "from": "grammar:wrong-why|t1/1"
+  },
+  {
+   "text": "我九岁。",
+   "from": "grammar:example-zh|t1/1/0"
+  },
+  {
+   "text": "它在你的卧室里。",
+   "from": "grammar:example-zh|t1/1/1"
+  },
+  {
+   "text": "它们三十元。",
+   "from": "grammar:example-zh|t1/1/2"
+  },
+  {
+   "text": "缩写展开",
+   "from": "grammar:quiz-stemzh|t1/1"
+  },
+  {
+   "text": "It's 是 It is 的缩写。",
+   "from": "grammar:quiz-explain|t1/1"
+  },
+  {
+   "text": "用 be 动词提问和否定",
+   "from": "grammar:rule-title|t1/2"
+  },
+  {
+   "text": "把 is / are 搬到句子最前面就变成问句：Is this your bag? 回答用 Yes, it is. / No, it isn't.。说“不是”，在后面加 not：is not = isn't，are not = aren't。",
+   "from": "grammar:rule-explain|t1/2"
+  },
+  {
+   "text": "Is this/it…? → Yes, it is. / No, it isn't. ｜ They aren't + 形容词",
+   "from": "grammar:formula|t1/2"
+  },
+  {
+   "text": "问什么答什么：Is it…? 用 it is 回答；Are they…? 用 they are 回答。",
+   "from": "grammar:tip|t1/2"
+  },
+  {
+   "text": "问句问的是“它是不是”，回答要用 it is，不能用 I am。",
+   "from": "grammar:wrong-why|t1/2"
+  },
+  {
+   "text": "这是你的包吗？——是的。",
+   "from": "grammar:example-zh|t1/2/0"
+  },
+  {
+   "text": "这些猫不胖。",
+   "from": "grammar:example-zh|t1/2/1"
+  },
+  {
+   "text": "选出正确回答",
+   "from": "grammar:quiz-stemzh|t1/2"
+  },
+  {
+   "text": "Is it/this…? 的回答是 Yes, it is. / No, it isn't.",
+   "from": "grammar:quiz-explain|t1/2"
+  },
+  {
+   "text": "They 是复数，用 are。",
+   "from": "grammar:practice-explain|t1/P0"
+  },
+  {
+   "text": "用 am/is/are 填空",
+   "from": "grammar:practice-stemzh|t1/P1"
+  },
+  {
+   "text": "My mum 是一个人，用 is。",
+   "from": "grammar:practice-explain|t1/P1"
+  },
+  {
+   "text": "一句里有一个错误",
+   "from": "grammar:practice-stemzh|t1/P2"
+  },
+  {
+   "text": "He 是单数，be 动词要用 is。",
+   "from": "grammar:practice-explain|t1/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。He are a king.",
+   "from": "grammar:practice-stem|t1/P2"
+  },
+  {
+   "text": "把句子改成 Is 开头的问句",
+   "from": "grammar:practice-stemzh|t1/P3"
+  },
+  {
+   "text": "把 is 提到句子最前面，句末用问号。",
+   "from": "grammar:practice-explain|t1/P3"
+  },
+  {
+   "text": "改成一般疑问句：This is our new home.",
+   "from": "grammar:practice-stem|t1/P3"
+  },
+  {
+   "text": "用 They're… 写出英文",
+   "from": "grammar:practice-stemzh|t1/P4"
+  },
+  {
+   "text": "它们 = They，很可爱 = are cute；两个答案都对。",
+   "from": "grammar:practice-explain|t1/P4"
+  },
+  {
+   "text": "翻译：它们很可爱。",
+   "from": "grammar:practice-stem|t1/P4"
+  },
+  {
+   "text": "It's + 你的 + 书包。",
+   "from": "grammar:practice-explain|t1/P5"
+  },
+  {
+   "text": "连词成句：它是你的书包。",
+   "from": "grammar:practice-stem|t1/P5"
+  },
+  {
+   "text": "名词单复数与 a / an",
+   "from": "grammar:topic-title|t2"
+  },
+  {
+   "text": "说一个东西用单数（a dog），说很多东西要在词尾加 s（dogs）。说“一个苹果”“一头大象”时，还要选对 a 或 an。",
+   "from": "grammar:scene|t2"
+  },
+  {
+   "text": "复数的变化规则",
+   "from": "grammar:rule-title|t2/0"
+  },
+  {
+   "text": "大多数词直接加 s；以 s、x、ch、sh 结尾的加 es（如 boxes、watches）；“辅音字母 + y”结尾的把 y 变 i 再加 es（如 stories）。",
+   "from": "grammar:rule-explain|t2/0"
+  },
+  {
+   "text": "一般 + s ｜ s / x / ch / sh 结尾 + es ｜ 辅音 + y → ies",
+   "from": "grammar:formula|t2/0"
+  },
+  {
+   "text": "口诀：一般加 s，s/x/ch/sh 加 es，y 前是辅音把 y 变 ies。",
+   "from": "grammar:tip|t2/0"
+  },
+  {
+   "text": "box 以 x 结尾，要加 es。",
+   "from": "grammar:wrong-why|t2/0"
+  },
+  {
+   "text": "我喜欢狗和猫。",
+   "from": "grammar:example-zh|t2/0/0"
+  },
+  {
+   "text": "你有多少个盒子？",
+   "from": "grammar:example-zh|t2/0/1"
+  },
+  {
+   "text": "辅音字母 + y 结尾，变 y 为 i 加 es。",
+   "from": "grammar:quiz-explain|t2/0"
+  },
+  {
+   "text": "a 还是 an",
+   "from": "grammar:rule-title|t2/1"
+  },
+  {
+   "text": "a 和 an 都表示“一个”。后面单词的第一个音是元音（a、e、i、o、u 开头）就用 an，否则用 a。",
+   "from": "grammar:rule-explain|t2/1"
+  },
+  {
+   "text": "an + 元音开头单词 ｜ a + 其他",
+   "from": "grammar:formula|t2/1"
+  },
+  {
+   "text": "记几个常用的：an apple、an elephant、an orange、an egg、an umbrella。",
+   "from": "grammar:tip|t2/1"
+  },
+  {
+   "text": "apple 以元音音素开头，要用 an。",
+   "from": "grammar:wrong-why|t2/1"
+  },
+  {
+   "text": "我有一个苹果和一根香蕉。",
+   "from": "grammar:example-zh|t2/1/0"
+  },
+  {
+   "text": "看那头大象！它是一头大象。",
+   "from": "grammar:example-zh|t2/1/1"
+  },
+  {
+   "text": "orange 以元音开头，用 an。",
+   "from": "grammar:quiz-explain|t2/1"
+  },
+  {
+   "text": "like 后面用复数",
+   "from": "grammar:rule-title|t2/2"
+  },
+  {
+   "text": "说喜欢一类东西时，习惯用复数：I like dogs.（我喜欢狗。）表示“喜欢狗这种动物”，而不是只喜欢某一只。",
+   "from": "grammar:rule-explain|t2/2"
+  },
+  {
+   "text": "I like + 复数名词 ｜ I like this + 单数名词",
+   "from": "grammar:formula|t2/2"
+  },
+  {
+   "text": "like + 一类 → 复数；like + this/that + 一个 → 单数。",
+   "from": "grammar:tip|t2/2"
+  },
+  {
+   "text": "表示喜欢一类动物要用复数 dogs。",
+   "from": "grammar:wrong-why|t2/2"
+  },
+  {
+   "text": "我喜欢熊猫。",
+   "from": "grammar:example-zh|t2/2/0"
+  },
+  {
+   "text": "我喜欢这只小猫。",
+   "from": "grammar:example-zh|t2/2/1"
+  },
+  {
+   "text": "表示喜欢一类水果用复数 mangoes。",
+   "from": "grammar:quiz-explain|t2/2"
+  },
+  {
+   "text": "How many 后接复数，sticker 直接加 s。",
+   "from": "grammar:practice-explain|t2/P0"
+  },
+  {
+   "text": "hamburger 和 glass 都不是元音开头，都用 a。",
+   "from": "grammar:practice-explain|t2/P1"
+  },
+  {
+   "text": "一处错误",
+   "from": "grammar:practice-stemzh|t2/P2"
+  },
+  {
+   "text": "apple 元音开头用 an。",
+   "from": "grammar:practice-explain|t2/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。I have a apple.",
+   "from": "grammar:practice-stem|t2/P2"
+  },
+  {
+   "text": "用 I like… 复数",
+   "from": "grammar:practice-stemzh|t2/P3"
+  },
+  {
+   "text": "monkey 以辅音 + y 结尾，复数变 monkeys。",
+   "from": "grammar:practice-explain|t2/P3"
+  },
+  {
+   "text": "翻译：我喜欢猴子。",
+   "from": "grammar:practice-stem|t2/P3"
+  },
+  {
+   "text": "注意词尾变化",
+   "from": "grammar:practice-stemzh|t2/P4"
+  },
+  {
+   "text": "box 以 x 结尾加 es。",
+   "from": "grammar:practice-explain|t2/P4"
+  },
+  {
+   "text": "用所给词的适当形式填空：There are many ______ (box) in the room.",
+   "from": "grammar:practice-stem|t2/P4"
+  },
+  {
+   "text": "I + have + some + 复数。",
+   "from": "grammar:practice-explain|t2/P5"
+  },
+  {
+   "text": "连词成句：我有一些葡萄。",
+   "from": "grammar:practice-stem|t2/P5"
+  },
+  {
+   "text": "Do you like…? 谈喜好",
+   "from": "grammar:topic-title|t3"
+  },
+  {
+   "text": "想知道别人喜不喜欢什么，就问 Do you like…? 告诉别人自己的喜好，就说 I like… 或 I don't like…。",
+   "from": "grammar:scene|t3"
+  },
+  {
+   "text": "问与答",
+   "from": "grammar:rule-title|t3/0"
+  },
+  {
+   "text": "Do you like + 复数名词？回答：Yes, I do.（喜欢）/ No, I don't.（不喜欢）。don't 是 do not 的缩写。",
+   "from": "grammar:rule-explain|t3/0"
+  },
+  {
+   "text": "Do you like + 复数? → Yes, I do. / No, I don't.",
+   "from": "grammar:formula|t3/0"
+  },
+  {
+   "text": "用 do 问，用 do 答：Yes, I do. / No, I don't.",
+   "from": "grammar:tip|t3/0"
+  },
+  {
+   "text": "回答要用 do 或 don't，不能只说 like。",
+   "from": "grammar:wrong-why|t3/0"
+  },
+  {
+   "text": "你喜欢狗吗？——喜欢。",
+   "from": "grammar:example-zh|t3/0/0"
+  },
+  {
+   "text": "你喜欢老虎吗？——不喜欢。",
+   "from": "grammar:example-zh|t3/0/1"
+  },
+  {
+   "text": "Do you like…? 用 do 回答。",
+   "from": "grammar:quiz-explain|t3/0"
+  },
+  {
+   "text": "否定：我不喜欢",
+   "from": "grammar:rule-title|t3/1"
+  },
+  {
+   "text": "在 like 前加 don't 就是“不喜欢”：I don't like lions.（我不喜欢狮子。）",
+   "from": "grammar:rule-explain|t3/1"
+  },
+  {
+   "text": "I don't like + 复数名词",
+   "from": "grammar:formula|t3/1"
+  },
+  {
+   "text": "don't 站在 like 前面：I don't like…",
+   "from": "grammar:tip|t3/1"
+  },
+  {
+   "text": "否定要借 don't，不能只用 not。",
+   "from": "grammar:wrong-why|t3/1"
+  },
+  {
+   "text": "我不喜欢狮子。",
+   "from": "grammar:example-zh|t3/1/0"
+  },
+  {
+   "text": "我们不喜欢热茶。",
+   "from": "grammar:example-zh|t3/1/1"
+  },
+  {
+   "text": "I 的否定用 don't。",
+   "from": "grammar:quiz-explain|t3/1"
+  },
+  {
+   "text": "说他/她的喜好（加 s）",
+   "from": "grammar:rule-title|t3/2"
+  },
+  {
+   "text": "主语换成 He / She 时，like 要加 s 变成 likes：He likes dogs. 问句用 Does：Does he like dogs? — Yes, he does.",
+   "from": "grammar:rule-explain|t3/2"
+  },
+  {
+   "text": "他/她/它，动词加 s（拓展内容，会认就行）。",
+   "from": "grammar:tip|t3/2"
+  },
+  {
+   "text": "He 是第三人称单数，like 要加 s。",
+   "from": "grammar:wrong-why|t3/2"
+  },
+  {
+   "text": "海伦喜欢熊猫。",
+   "from": "grammar:example-zh|t3/2/0"
+  },
+  {
+   "text": "迈克喜欢足球吗？——喜欢。",
+   "from": "grammar:example-zh|t3/2/1"
+  },
+  {
+   "text": "Mike 是第三人称单数，like 加 s。",
+   "from": "grammar:quiz-explain|t3/2"
+  },
+  {
+   "text": "主语 you，用 Do 提问。",
+   "from": "grammar:practice-explain|t3/P0"
+  },
+  {
+   "text": "He 是第三人称单数，like 加 s。",
+   "from": "grammar:practice-explain|t3/P1"
+  },
+  {
+   "text": "改错：写出正确的句子。He like dogs.",
+   "from": "grammar:practice-stem|t3/P1"
+  },
+  {
+   "text": "在 like 前加 don't",
+   "from": "grammar:practice-stemzh|t3/P2"
+  },
+  {
+   "text": "don't + like 构成否定。",
+   "from": "grammar:practice-explain|t3/P2"
+  },
+  {
+   "text": "改成否定句：I like cats.",
+   "from": "grammar:practice-stem|t3/P2"
+  },
+  {
+   "text": "Do 开头",
+   "from": "grammar:practice-stemzh|t3/P3"
+  },
+  {
+   "text": "借 do 提问，you 保持不变。",
+   "from": "grammar:practice-explain|t3/P3"
+  },
+  {
+   "text": "改成一般疑问句：You like pandas.",
+   "from": "grammar:practice-stem|t3/P3"
+  },
+  {
+   "text": "用 don't",
+   "from": "grammar:practice-stemzh|t3/P4"
+  },
+  {
+   "text": "I + don't like + 复数。",
+   "from": "grammar:practice-explain|t3/P4"
+  },
+  {
+   "text": "翻译：我不喜欢老虎。",
+   "from": "grammar:practice-stem|t3/P4"
+  },
+  {
+   "text": "Do + you + like + 复数。",
+   "from": "grammar:practice-explain|t3/P5"
+  },
+  {
+   "text": "连词成句：你喜欢猴子吗？",
+   "from": "grammar:practice-stem|t3/P5"
+  },
+  {
+   "text": "have / has 表示“有”",
+   "from": "grammar:topic-title|t4"
+  },
+  {
+   "text": "说自己有什么东西用 have：I have a pineapple.（我有一个菠萝。）说“他/她/它有”要用 has。",
+   "from": "grammar:scene|t4"
+  },
+  {
+   "text": "have 和 has 的选择",
+   "from": "grammar:rule-title|t4/0"
+  },
+  {
+   "text": "I / you / we / they 和复数用 have；he / she / it 和一个人名（Mike、Helen）用 has。",
+   "from": "grammar:rule-explain|t4/0"
+  },
+  {
+   "text": "I / you / we / they → have ｜ he / she / it / 人名 → has",
+   "from": "grammar:formula|t4/0"
+  },
+  {
+   "text": "口诀：我用 have，他/她/它用 has，你们我们他们全用 have。",
+   "from": "grammar:tip|t4/0"
+  },
+  {
+   "text": "Mike 是一个人，相当于 he，要用 has。",
+   "from": "grammar:wrong-why|t4/0"
+  },
+  {
+   "text": "我有一个菠萝。",
+   "from": "grammar:example-zh|t4/0/0"
+  },
+  {
+   "text": "苏海有两根香蕉。",
+   "from": "grammar:example-zh|t4/0/1"
+  },
+  {
+   "text": "Helen 相当于 she，用 has。",
+   "from": "grammar:quiz-explain|t4/0"
+  },
+  {
+   "text": "Do you have…? 与 some / any",
+   "from": "grammar:rule-title|t4/1"
+  },
+  {
+   "text": "问别人有没有：Do you have any bananas? 说自己有：I have some grapes. some 用在肯定句，any 用在问句和否定句。",
+   "from": "grammar:rule-explain|t4/1"
+  },
+  {
+   "text": "肯定句 some ｜ 问句 / 否定句 any",
+   "from": "grammar:formula|t4/1"
+  },
+  {
+   "text": "有的用 some，问和没有用 any。",
+   "from": "grammar:tip|t4/1"
+  },
+  {
+   "text": "一般疑问句用 any。",
+   "from": "grammar:wrong-why|t4/1"
+  },
+  {
+   "text": "你有芒果吗？",
+   "from": "grammar:example-zh|t4/1/0"
+  },
+  {
+   "text": "我没有香蕉。",
+   "from": "grammar:example-zh|t4/1/1"
+  },
+  {
+   "text": "肯定句用 some。",
+   "from": "grammar:quiz-explain|t4/1"
+  },
+  {
+   "text": "we 用 have。",
+   "from": "grammar:practice-explain|t4/P0"
+  },
+  {
+   "text": "选 have 或 has",
+   "from": "grammar:practice-stemzh|t4/P1"
+  },
+  {
+   "text": "my sister 相当于 she，用 has。",
+   "from": "grammar:practice-explain|t4/P1"
+  },
+  {
+   "text": "用 have/has 填空：My sister ______ a nice doll.",
+   "from": "grammar:practice-stem|t4/P1"
+  },
+  {
+   "text": "She 用 has。",
+   "from": "grammar:practice-explain|t4/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。She have sixteen stickers.",
+   "from": "grammar:practice-stem|t4/P2"
+  },
+  {
+   "text": "Do 开头，注意 some 变 any",
+   "from": "grammar:practice-stemzh|t4/P3"
+  },
+  {
+   "text": "借 do 提问，some 改 any。",
+   "from": "grammar:practice-explain|t4/P3"
+  },
+  {
+   "text": "改成一般疑问句：You have some bananas.",
+   "from": "grammar:practice-stem|t4/P3"
+  },
+  {
+   "text": "I + have + a + 菠萝。",
+   "from": "grammar:practice-explain|t4/P4"
+  },
+  {
+   "text": "连词成句：我有一个菠萝。",
+   "from": "grammar:practice-stem|t4/P4"
+  },
+  {
+   "text": "can 会、能、可以",
+   "from": "grammar:topic-title|t5"
+  },
+  {
+   "text": "说自己会做什么（I can swim.）、请别人做事（Can you…?）、请求允许（Can I have a look?）都用到 can。",
+   "from": "grammar:scene|t5"
+  },
+  {
+   "text": "can 的三种句子",
+   "from": "grammar:rule-title|t5/0"
+  },
+  {
+   "text": "肯定：I can play basketball. 否定：I can't skate.（can't = cannot）疑问：Can you swim? 回答 Yes, I can. / No, I can't.。can 后面永远接动词原形。",
+   "from": "grammar:rule-explain|t5/0"
+  },
+  {
+   "text": "can + 动词原形 ｜ Can you…? → Yes, I can. / No, I can't.",
+   "from": "grammar:formula|t5/0"
+  },
+  {
+   "text": "can 后面动词“裸奔”：不管主语是谁都不变。",
+   "from": "grammar:tip|t5/0"
+  },
+  {
+   "text": "can 后面接动词原形，不加 s。",
+   "from": "grammar:wrong-why|t5/0"
+  },
+  {
+   "text": "我会打篮球。",
+   "from": "grammar:example-zh|t5/0/0"
+  },
+  {
+   "text": "我不会滑冰。",
+   "from": "grammar:example-zh|t5/0/1"
+  },
+  {
+   "text": "你会跳吗？——会。",
+   "from": "grammar:example-zh|t5/0/2"
+  },
+  {
+   "text": "用 can 提问，用 can't 回答。",
+   "from": "grammar:quiz-explain|t5/0"
+  },
+  {
+   "text": "Can I…? 请求允许",
+   "from": "grammar:rule-title|t5/1"
+  },
+  {
+   "text": "想请别人同意自己做某事，说 Can I + 动词原形？回答常用 Sure! / OK! / Yes, you can.",
+   "from": "grammar:rule-explain|t5/1"
+  },
+  {
+   "text": "Can I + 动词原形? → Sure. / Of course.",
+   "from": "grammar:formula|t5/1"
+  },
+  {
+   "text": "Can I…? 是礼貌的“我能……吗”。",
+   "from": "grammar:tip|t5/1"
+  },
+  {
+   "text": "对方在回答“你能不能做”，说 Sure / Of course 更自然。",
+   "from": "grammar:wrong-why|t5/1"
+  },
+  {
+   "text": "我能看一看吗？",
+   "from": "grammar:example-zh|t5/1/0"
+  },
+  {
+   "text": "我能玩你的机器人吗？——当然可以！",
+   "from": "grammar:example-zh|t5/1/1"
+  },
+  {
+   "text": "Sure. 表示“当然可以”。",
+   "from": "grammar:quiz-explain|t5/1"
+  },
+  {
+   "text": "well 表示“做得好”",
+   "from": "grammar:rule-title|t5/2"
+  },
+  {
+   "text": "在动作后面加 well，表示这件事做得好：He can swim well.（他游泳游得好。）",
+   "from": "grammar:rule-explain|t5/2"
+  },
+  {
+   "text": "主语 + can + 动词 + well",
+   "from": "grammar:formula|t5/2"
+  },
+  {
+   "text": "well 跟在动作屁股后面。",
+   "from": "grammar:tip|t5/2"
+  },
+  {
+   "text": "well 放在动作后面。",
+   "from": "grammar:wrong-why|t5/2"
+  },
+  {
+   "text": "迈克篮球打得好。",
+   "from": "grammar:example-zh|t5/2/0"
+  },
+  {
+   "text": "修饰动作用 well。",
+   "from": "grammar:quiz-explain|t5/2"
+  },
+  {
+   "text": "can 后接动词原形。",
+   "from": "grammar:practice-explain|t5/P0"
+  },
+  {
+   "text": "can 后动词用原形 skate。",
+   "from": "grammar:practice-explain|t5/P1"
+  },
+  {
+   "text": "改错：写出正确的句子。My dad can skates.",
+   "from": "grammar:practice-stem|t5/P1"
+  },
+  {
+   "text": "在 can 后加 not 的缩写",
+   "from": "grammar:practice-stemzh|t5/P2"
+  },
+  {
+   "text": "can 后加 not 变否定：can't。",
+   "from": "grammar:practice-explain|t5/P2"
+  },
+  {
+   "text": "改成否定句：Liu Tao can play football.",
+   "from": "grammar:practice-stem|t5/P2"
+  },
+  {
+   "text": "鼓励别人：别难过，试一试！",
+   "from": "grammar:practice-explain|t5/P3"
+  },
+  {
+   "text": "情境：朋友沮丧地说不会跳绳，你应该说 ______",
+   "from": "grammar:practice-stem|t5/P3"
+  },
+  {
+   "text": "用 can … well",
+   "from": "grammar:practice-stemzh|t5/P4"
+  },
+  {
+   "text": "翻译：他会游泳，游得很好。",
+   "from": "grammar:practice-stem|t5/P4"
+  },
+  {
+   "text": "连词成句：你会打乒乓球吗？",
+   "from": "grammar:practice-stem|t5/P5"
+  },
+  {
+   "text": "How many 问数量",
+   "from": "grammar:topic-title|t6"
+  },
+  {
+   "text": "想知道有多少个东西，问 How many…? 比如：How many stickers do you have?（你有多少张贴纸？）",
+   "from": "grammar:scene|t6"
+  },
+  {
+   "text": "How many + 复数",
+   "from": "grammar:rule-title|t6/0"
+  },
+  {
+   "text": "How many 后面必须接可数名词复数：How many dogs / boxes / storybooks。回答直接说数字：I have fifteen.",
+   "from": "grammar:rule-explain|t6/0"
+  },
+  {
+   "text": "How many + 复数名词 + do you have? → I have + 数字",
+   "from": "grammar:formula|t6/0"
+  },
+  {
+   "text": "How many 后面“必然复数”。",
+   "from": "grammar:tip|t6/0"
+  },
+  {
+   "text": "How many 后接复数 stickers。",
+   "from": "grammar:wrong-why|t6/0"
+  },
+  {
+   "text": "你有多少辆玩具汽车？",
+   "from": "grammar:example-zh|t6/0/0"
+  },
+  {
+   "text": "我有十四个。",
+   "from": "grammar:example-zh|t6/0/1"
+  },
+  {
+   "text": "How many 后接复数，box 的复数是 boxes。",
+   "from": "grammar:quiz-explain|t6/0"
+  },
+  {
+   "text": "13–19 的拼写",
+   "from": "grammar:rule-title|t6/1"
+  },
+  {
+   "text": "13–19 大多在个位数后加 -teen：four→fourteen，six→sixteen。注意三个特殊的：thirteen、fifteen、eighteen。",
+   "from": "grammar:rule-explain|t6/1"
+  },
+  {
+   "text": "four + teen = fourteen（注意 thirteen / fifteen / eighteen）",
+   "from": "grammar:formula|t6/1"
+  },
+  {
+   "text": "fifteen 像 fifteen 的 five 变了形：五变 f，加 teen。",
+   "from": "grammar:tip|t6/1"
+  },
+  {
+   "text": "十五是 fifteen，不是 fiveteen。",
+   "from": "grammar:wrong-why|t6/1"
+  },
+  {
+   "text": "十三加六是十九。",
+   "from": "grammar:example-zh|t6/1/0"
+  },
+  {
+   "text": "我有十五张贴纸。",
+   "from": "grammar:example-zh|t6/1/1"
+  },
+  {
+   "text": "十八是 eighteen（只保留 eight 的 t）；eighty 是八十。",
+   "from": "grammar:quiz-explain|t6/1"
+  },
+  {
+   "text": "eightteen 的 e 太多",
+   "from": "grammar:quiz-option|t6/1/2"
+  },
+  {
+   "text": "问数量直接用数字回答。",
+   "from": "grammar:practice-explain|t6/P0"
+  },
+  {
+   "text": "写出这个数字",
+   "from": "grammar:practice-stemzh|t6/P1"
+  },
+  {
+   "text": "19 是 nineteen。",
+   "from": "grammar:practice-explain|t6/P1"
+  },
+  {
+   "text": "用数字英文填空：16 + 3 = ______",
+   "from": "grammar:practice-stem|t6/P1"
+  },
+  {
+   "text": "How many 后接复数 boxes。",
+   "from": "grammar:practice-explain|t6/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。How many box do you have?",
+   "from": "grammar:practice-stem|t6/P2"
+  },
+  {
+   "text": "用 How many",
+   "from": "grammar:practice-stemzh|t6/P3"
+  },
+  {
+   "text": "翻译：你有多少本书？",
+   "from": "grammar:practice-stem|t6/P3"
+  },
+  {
+   "text": "I + have + 数字 + 复数。",
+   "from": "grammar:practice-explain|t6/P4"
+  },
+  {
+   "text": "连词成句：我有十五张贴纸。",
+   "from": "grammar:practice-stem|t6/P4"
+  },
+  {
+   "text": "Where 问位置与方位介词",
+   "from": "grammar:topic-title|t7"
+  },
+  {
+   "text": "找东西的时候问 Where's my bag?（我的包在哪里？）回答要用 in、on、under、near 说清楚位置。",
+   "from": "grammar:scene|t7"
+  },
+  {
+   "text": "Where's 和 Where are",
+   "from": "grammar:rule-title|t7/0"
+  },
+  {
+   "text": "找一样东西用 Where's（= Where is）：Where's my bag? 回答 It's…。找多件东西用 Where are：Where are my shoes? 回答 They're…。",
+   "from": "grammar:rule-explain|t7/0"
+  },
+  {
+   "text": "Where's + 单数? → It's … ｜ Where are + 复数? → They're …",
+   "from": "grammar:formula|t7/0"
+  },
+  {
+   "text": "单数问 where's 答它 it's；复数问 where are 答他们 they're。",
+   "from": "grammar:tip|t7/0"
+  },
+  {
+   "text": "shoes 是复数，要用 are。",
+   "from": "grammar:wrong-why|t7/0"
+  },
+  {
+   "text": "我的书包在哪里？——在你的卧室里。",
+   "from": "grammar:example-zh|t7/0/0"
+  },
+  {
+   "text": "我的袜子在哪里？——在沙发下面。",
+   "from": "grammar:example-zh|t7/0/1"
+  },
+  {
+   "text": "pens 是复数，用 are。",
+   "from": "grammar:quiz-explain|t7/0"
+  },
+  {
+   "text": "in 在里面（in the box），on 在上面（on the table），under 在下面（under the sofa），near 在旁边（near the window）。",
+   "from": "grammar:rule-explain|t7/1"
+  },
+  {
+   "text": "It's in / on / under / near + 地点",
+   "from": "grammar:formula|t7/1"
+  },
+  {
+   "text": "里面 in，上面 on，下面 under，旁边 near。",
+   "from": "grammar:tip|t7/1"
+  },
+  {
+   "text": "猫在椅子“上面”，用 on（除非坐在椅子里也用 on）。",
+   "from": "grammar:wrong-why|t7/1"
+  },
+  {
+   "text": "牛奶在冰箱里。",
+   "from": "grammar:example-zh|t7/1/0"
+  },
+  {
+   "text": "钟在桌子上。",
+   "from": "grammar:example-zh|t7/1/1"
+  },
+  {
+   "text": "猫在椅子下面。",
+   "from": "grammar:example-zh|t7/1/2"
+  },
+  {
+   "text": "在桌子表面用 on。",
+   "from": "grammar:quiz-explain|t7/1"
+  },
+  {
+   "text": "Is it in…? 猜位置",
+   "from": "grammar:rule-title|t7/2"
+  },
+  {
+   "text": "猜东西在哪里：Is it in the kitchen? 回答 Yes, it is. / No, it isn't.",
+   "from": "grammar:rule-explain|t7/2"
+  },
+  {
+   "text": "Is it + 介词短语? → Yes, it is. / No, it isn't.",
+   "from": "grammar:formula|t7/2"
+  },
+  {
+   "text": "Yes, it is. 不缩写；No, it isn't. 要缩写。",
+   "from": "grammar:tip|t7/2"
+  },
+  {
+   "text": "肯定回答不能缩写，要说 it is。",
+   "from": "grammar:wrong-why|t7/2"
+  },
+  {
+   "text": "它在卫生间吗？——不在。",
+   "from": "grammar:example-zh|t7/2/0"
+  },
+  {
+   "text": "肯定回答 Yes, it is. 不缩写。",
+   "from": "grammar:quiz-explain|t7/2"
+  },
+  {
+   "text": "电视通常在客厅。",
+   "from": "grammar:practice-explain|t7/P0"
+  },
+  {
+   "text": "下面用 under。",
+   "from": "grammar:practice-explain|t7/P1"
+  },
+  {
+   "text": "用介词填空：The cat is ______ the sofa. （在沙发下面）",
+   "from": "grammar:practice-stem|t7/P1"
+  },
+  {
+   "text": "shoes 复数用 are。",
+   "from": "grammar:practice-explain|t7/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。Where is my shoes?",
+   "from": "grammar:practice-stem|t7/P2"
+  },
+  {
+   "text": "用 It's in…",
+   "from": "grammar:practice-stemzh|t7/P3"
+  },
+  {
+   "text": "翻译：它在你的卧室里。",
+   "from": "grammar:practice-stem|t7/P3"
+  },
+  {
+   "text": "连词成句：它们在沙发下面。",
+   "from": "grammar:practice-stem|t7/P4"
+  },
+  {
+   "text": "What would you like? 点餐",
+   "from": "grammar:topic-title|t8"
+  },
+  {
+   "text": "在小吃店点东西、在家问家人想吃什么，都用 What would you like?（你想要什么？）回答 I'd like…, please.（我想要……）",
+   "from": "grammar:scene|t8"
+  },
+  {
+   "text": "would like 的问与答",
+   "from": "grammar:rule-title|t8/0"
+  },
+  {
+   "text": "I'd like = I would like，意思是“我想要”。比 I want 更有礼貌。句尾加 please 更棒。",
+   "from": "grammar:rule-explain|t8/0"
+  },
+  {
+   "text": "What would you like? → I'd like + 食物, please.",
+   "from": "grammar:formula|t8/0"
+  },
+  {
+   "text": "I'd like 是“我想要”，有礼貌；句尾 please 锦上添花。",
+   "from": "grammar:tip|t8/0"
+  },
+  {
+   "text": "noodles 习惯用复数，前面用 some，不用 a。",
+   "from": "grammar:wrong-why|t8/0"
+  },
+  {
+   "text": "你想要什么？——我想要一个汉堡包。",
+   "from": "grammar:example-zh|t8/0/0"
+  },
+  {
+   "text": "我想要一些面条。",
+   "from": "grammar:example-zh|t8/0/1"
+  },
+  {
+   "text": "回答用 I'd like…",
+   "from": "grammar:quiz-explain|t8/0"
+  },
+  {
+   "text": "玻璃杯装的（牛奶、果汁）用 a glass of；茶杯装的（茶、咖啡）用 a cup of。",
+   "from": "grammar:rule-explain|t8/1"
+  },
+  {
+   "text": "玻璃 glass，茶杯 cup：牛奶奶昔玻璃杯，茶和咖啡小茶杯。",
+   "from": "grammar:tip|t8/1"
+  },
+  {
+   "text": "牛奶通常装在玻璃杯里，用 a glass of。",
+   "from": "grammar:wrong-why|t8/1"
+  },
+  {
+   "text": "我想要一杯牛奶。",
+   "from": "grammar:example-zh|t8/1/0"
+  },
+  {
+   "text": "请给我一杯茶。",
+   "from": "grammar:example-zh|t8/1/1"
+  },
+  {
+   "text": "咖啡用 a cup of。",
+   "from": "grammar:quiz-explain|t8/1"
+  },
+  {
+   "text": "点餐常用语",
+   "from": "grammar:rule-title|t8/2"
+  },
+  {
+   "text": "服务员问：Can I help you? / Anything else?（还要别的吗？）回答：No, thank you.（不了，谢谢。）",
+   "from": "grammar:rule-explain|t8/2"
+  },
+  {
+   "text": "No, thank you. 一句话两个功能：不要了 + 谢谢。",
+   "from": "grammar:tip|t8/2"
+  },
+  {
+   "text": "点餐时用 No, thank you. 礼貌拒绝。",
+   "from": "grammar:wrong-why|t8/2"
+  },
+  {
+   "text": "——还要别的吗？——不了，谢谢。",
+   "from": "grammar:example-zh|t8/2/0"
+  },
+  {
+   "text": "直接说出想要的东西。",
+   "from": "grammar:quiz-explain|t8/2"
+  },
+  {
+   "text": "I'd 是 I would 的缩写。",
+   "from": "grammar:practice-explain|t8/P0"
+  },
+  {
+   "text": "选一个",
+   "from": "grammar:practice-stemzh|t8/P1"
+  },
+  {
+   "text": "果汁用玻璃杯 a glass of。",
+   "from": "grammar:practice-explain|t8/P1"
+  },
+  {
+   "text": "用 a glass of / a cup of 填空：I'd like ______ orange juice.",
+   "from": "grammar:practice-stem|t8/P1"
+  },
+  {
+   "text": "牛奶不可数，用 a glass of 或 some。",
+   "from": "grammar:practice-explain|t8/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。I'd like a milk.",
+   "from": "grammar:practice-stem|t8/P2"
+  },
+  {
+   "text": "No, thank you. 礼貌表示不要了。",
+   "from": "grammar:practice-explain|t8/P3"
+  },
+  {
+   "text": "情境：朋友问你 Anything else? 你不想要了，应该说 ______",
+   "from": "grammar:practice-stem|t8/P3"
+  },
+  {
+   "text": "用 a cup of",
+   "from": "grammar:practice-stemzh|t8/P4"
+  },
+  {
+   "text": "翻译：我想要一杯茶。",
+   "from": "grammar:practice-stem|t8/P4"
+  },
+  {
+   "text": "连词成句：您要点什么？",
+   "from": "grammar:practice-stem|t8/P5"
+  },
+  {
+   "text": "How much 问价格",
+   "from": "grammar:topic-title|t9"
+  },
+  {
+   "text": "买东西问多少钱：How much is it?（它多少钱？）How much are they?（它们多少钱？）",
+   "from": "grammar:scene|t9"
+  },
+  {
+   "text": "is 还是 are",
+   "from": "grammar:rule-title|t9/0"
+  },
+  {
+   "text": "问一件东西：How much is it / is the fan? 回答 It's five yuan.。问多件东西：How much are they / are the socks? 回答 They're ten yuan.",
+   "from": "grammar:rule-explain|t9/0"
+  },
+  {
+   "text": "How much is + 单数? → It's … yuan. ｜ How much are + 复数? → They're … yuan.",
+   "from": "grammar:formula|t9/0"
+  },
+  {
+   "text": "一件 it is，多件 they are；钱说数字加 yuan。",
+   "from": "grammar:tip|t9/0"
+  },
+  {
+   "text": "socks 是复数，用 are。",
+   "from": "grammar:wrong-why|t9/0"
+  },
+  {
+   "text": "这把扇子多少钱？——十五元。",
+   "from": "grammar:example-zh|t9/0/0"
+  },
+  {
+   "text": "这双鞋多少钱？——四十五元。",
+   "from": "grammar:example-zh|t9/0/1"
+  },
+  {
+   "text": "umbrella 单数用 is。",
+   "from": "grammar:quiz-explain|t9/0"
+  },
+  {
+   "text": "整十数字的拼写",
+   "from": "grammar:rule-title|t9/1"
+  },
+  {
+   "text": "20–50：twenty、thirty、forty、fifty。特别注意 forty 中间没有 u（不是 fourty）。",
+   "from": "grammar:rule-explain|t9/1"
+  },
+  {
+   "text": "twenty 20 ｜ thirty 30 ｜ forty 40（没有 u）｜ fifty 50",
+   "from": "grammar:formula|t9/1"
+  },
+  {
+   "text": "four 去掉 u 变 forty，是拼写小陷阱。",
+   "from": "grammar:tip|t9/1"
+  },
+  {
+   "text": "四十是 forty，没有 u。",
+   "from": "grammar:wrong-why|t9/1"
+  },
+  {
+   "text": "这个娃娃四十五元。",
+   "from": "grammar:example-zh|t9/1/0"
+  },
+  {
+   "text": "我有五十元。",
+   "from": "grammar:example-zh|t9/1/1"
+  },
+  {
+   "text": "forty 没有字母 u。",
+   "from": "grammar:quiz-explain|t9/1"
+  },
+  {
+   "text": "they 对应 They're。",
+   "from": "grammar:practice-explain|t9/P0"
+  },
+  {
+   "text": "50 是 fifty。",
+   "from": "grammar:practice-explain|t9/P1"
+  },
+  {
+   "text": "用数字英文填空：30 + 20 = ______",
+   "from": "grammar:practice-stem|t9/P1"
+  },
+  {
+   "text": "fan 单数用 is。",
+   "from": "grammar:practice-explain|t9/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。How much are the fan?",
+   "from": "grammar:practice-stem|t9/P2"
+  },
+  {
+   "text": "用 They're",
+   "from": "grammar:practice-stemzh|t9/P3"
+  },
+  {
+   "text": "翻译：它们十元。",
+   "from": "grammar:practice-stem|t9/P3"
+  },
+  {
+   "text": "How much + is + 单数。",
+   "from": "grammar:practice-explain|t9/P4"
+  },
+  {
+   "text": "连词成句：这把扇子多少钱？",
+   "from": "grammar:practice-stem|t9/P4"
+  },
+  {
+   "text": "his / her 描述人物",
+   "from": "grammar:topic-title|t10"
+  },
+  {
+   "text": "介绍娃娃或朋友的样子时用 his / her：His nose is small.（他的鼻子小。）Her eyes are big.（她的眼睛大。）",
+   "from": "grammar:scene|t10"
+  },
+  {
+   "text": "his 和 her 的区别",
+   "from": "grammar:rule-title|t10/0"
+  },
+  {
+   "text": "his 是“他的”（男生），her 是“她的”（女生）。后面直接接身体部位或东西：his hair、her doll。",
+   "from": "grammar:rule-explain|t10/0"
+  },
+  {
+   "text": "his / her + 名词",
+   "from": "grammar:formula|t10/0"
+  },
+  {
+   "text": "男孩 his，女孩 her，看人下“词”。",
+   "from": "grammar:tip|t10/0"
+  },
+  {
+   "text": "girl 是女孩，要用 her。",
+   "from": "grammar:wrong-why|t10/0"
+  },
+  {
+   "text": "这是汤姆。他的头发短。",
+   "from": "grammar:example-zh|t10/0/0"
+  },
+  {
+   "text": "这是艾米。她的娃娃很漂亮。",
+   "from": "grammar:example-zh|t10/0/1"
+  },
+  {
+   "text": "boy 是男孩，用 His。",
+   "from": "grammar:quiz-explain|t10/0"
+  },
+  {
+   "text": "部位配 is 还是 are",
+   "from": "grammar:rule-title|t10/1"
+  },
+  {
+   "text": "一个部位（鼻子、嘴巴、头发）用 is：His nose is small.。成对的部位（眼睛、耳朵、手）用 are：Her eyes are big.",
+   "from": "grammar:rule-explain|t10/1"
+  },
+  {
+   "text": "单数部位 + is ｜ 成对部位（eyes / ears）+ are",
+   "from": "grammar:formula|t10/1"
+  },
+  {
+   "text": "眼睛耳朵是一双，句子动词要用 are。",
+   "from": "grammar:tip|t10/1"
+  },
+  {
+   "text": "eyes 是两只，用 are。",
+   "from": "grammar:wrong-why|t10/1"
+  },
+  {
+   "text": "他的嘴巴小。",
+   "from": "grammar:example-zh|t10/1/0"
+  },
+  {
+   "text": "她的耳朵大。",
+   "from": "grammar:example-zh|t10/1/1"
+  },
+  {
+   "text": "hair 在这里看作整体，用 is。",
+   "from": "grammar:quiz-explain|t10/1"
+  },
+  {
+   "text": "女孩娃娃用 Her。",
+   "from": "grammar:practice-explain|t10/P0"
+  },
+  {
+   "text": "选 his 或 her",
+   "from": "grammar:practice-stemzh|t10/P1"
+  },
+  {
+   "text": "father 是男性，用 His。",
+   "from": "grammar:practice-explain|t10/P1"
+  },
+  {
+   "text": "用 his / her 填空：My father is tall. ______ nose is big.",
+   "from": "grammar:practice-stem|t10/P1"
+  },
+  {
+   "text": "eyes 复数用 are。",
+   "from": "grammar:practice-explain|t10/P2"
+  },
+  {
+   "text": "改错：写出正确的句子。His eyes is big.",
+   "from": "grammar:practice-stem|t10/P2"
+  },
+  {
+   "text": "用 Her…",
+   "from": "grammar:practice-stemzh|t10/P3"
+  },
+  {
+   "text": "翻译：她的头发长。",
+   "from": "grammar:practice-stem|t10/P3"
+  },
+  {
+   "text": "连词成句：他的鼻子小。",
+   "from": "grammar:practice-stem|t10/P4"
+  },
+  {
+   "text": "叫别人一起做事用 Let's…（让我们……），提醒别人看用 Look at…，劝别人别做某事用 Don't…。",
+   "from": "grammar:scene|t11"
+  },
+  {
+   "text": "Let's 一起做某事",
+   "from": "grammar:rule-title|t11/0"
+  },
+  {
+   "text": "Let's = Let us。Let's 后面接动词原形：Let's make a fruit salad. 回答可以说 Great! / OK! / Good idea!",
+   "from": "grammar:rule-explain|t11/0"
+  },
+  {
+   "text": "Let's + 动词原形 → Great! / OK!",
+   "from": "grammar:formula|t11/0"
+  },
+  {
+   "text": "Let's 后面动词“裸奔”，和 can 一样。",
+   "from": "grammar:tip|t11/0"
+  },
+  {
+   "text": "Let's 后接动词原形，不加 to。",
+   "from": "grammar:wrong-why|t11/0"
+  },
+  {
+   "text": "我们做水果沙拉吧。——太好了！",
+   "from": "grammar:example-zh|t11/0/0"
+  },
+  {
+   "text": "我们打乒乓球吧。",
+   "from": "grammar:example-zh|t11/0/1"
+  },
+  {
+   "text": "Let's 后接动词原形。",
+   "from": "grammar:quiz-explain|t11/0"
+  },
+  {
+   "text": "Look at… 和 Don't…",
+   "from": "grammar:rule-title|t11/1"
+  },
+  {
+   "text": "Look at + 名词：提醒别人看（Look at this cat!）。Don't + 动词原形：劝别人别做（Don't be sad. 别难过。）",
+   "from": "grammar:rule-explain|t11/1"
+  },
+  {
+   "text": "Look at + 名词 ｜ Don't + 动词原形",
+   "from": "grammar:formula|t11/1"
+  },
+  {
+   "text": "看东西 look at，别做某事 don't。",
+   "from": "grammar:tip|t11/1"
+  },
+  {
+   "text": "Look 后面要先加 at 再接名词。",
+   "from": "grammar:wrong-why|t11/1"
+  },
+  {
+   "text": "看我们的娃娃！",
+   "from": "grammar:example-zh|t11/1/0"
+  },
+  {
+   "text": "别难过。",
+   "from": "grammar:example-zh|t11/1/1"
+  },
+  {
+   "text": "Look at 表示“看……”。",
+   "from": "grammar:quiz-explain|t11/1"
+  },
+  {
+   "text": "Great! 表示赞成。",
+   "from": "grammar:practice-explain|t11/P0"
+  },
+  {
+   "text": "缺一个词",
+   "from": "grammar:practice-stemzh|t11/P1"
+  },
+  {
+   "text": "Look 后接 at。",
+   "from": "grammar:practice-explain|t11/P1"
+  },
+  {
+   "text": "改错：写出正确的句子。Look my new kite!",
+   "from": "grammar:practice-stem|t11/P1"
+  },
+  {
+   "text": "用 Don't…",
+   "from": "grammar:practice-stemzh|t11/P2"
+  },
+  {
+   "text": "翻译：别难过。",
+   "from": "grammar:practice-stem|t11/P2"
+  },
+  {
+   "text": "安慰鼓励：别难过，再试一次！",
+   "from": "grammar:practice-explain|t11/P3"
+  },
+  {
+   "text": "情境：你看到同学比赛失利在哭，应该安慰说 ______",
+   "from": "grammar:practice-stem|t11/P3"
+  },
+  {
+   "text": "连词成句：看这只猫！",
+   "from": "grammar:practice-stem|t11/P4"
+  }
+ ]
+}

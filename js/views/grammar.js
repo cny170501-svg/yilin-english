@@ -111,6 +111,44 @@
     return out;
   }
 
+  /* 中文朗读通道透明化：启动朗读前统计豆包语音包命中率并向用户明示实际音色来源；
+     缺失条目汇总记录（window.__zhTtsMissing + console），不静默回退。 */
+  function zhTtsReport(texts, tag) {
+    var hits = 0;
+    if (global.AudioPack && AudioPack.ready) {
+      for (var i = 0; i < texts.length; i++) if (AudioPack.lookup(texts[i])) hits++;
+    }
+    var missing = texts.length - hits;
+    var status = document.querySelector('[data-zh-status]');
+    if (status) {
+      status.classList.remove('hidden');
+      status.textContent = hits === texts.length
+        ? '🔊 本次朗读 ' + texts.length + ' 段：全部为豆包·Tina老师2.0 语音'
+        : (hits > 0
+          ? '🔊 本次朗读 ' + texts.length + ' 段：' + hits + ' 段豆包语音，' + missing + ' 段暂无豆包音频，使用设备语音'
+          : '🔊 本次朗读为设备中文语音（豆包中文音频制作中，共 ' + missing + ' 段待生成）');
+    }
+    if (missing > 0) {
+      global.__zhTtsMissing = global.__zhTtsMissing || { total: 0, items: [] };
+      global.__zhTtsMissing.total += missing;
+      try { console.warn('[zh-tts] ' + tag + '：' + missing + '/' + texts.length + ' 段无豆包中文音频，已使用设备语音'); } catch (e) { /* 忽略 */ }
+    }
+  }
+  /* 实时通道状态：监听 tts.js 的 tts:channel 事件，明示每段实际音色（含回退） */
+  document.addEventListener('tts:channel', function (ev) {
+    var d = ev && ev.detail || {};
+    if ((d.lang || '').indexOf('zh') !== 0) return;
+    var status = document.querySelector('[data-zh-status]');
+    if (status) {
+      status.classList.remove('hidden');
+      status.textContent = d.channel === 'pack'
+        ? '🔊 正在播放：豆包·Tina老师2.0'
+        : (d.channel === 'device-fallback'
+          ? '🔊 豆包音频播放失败，本段已回退设备语音'
+          : '🔊 正在播放：设备中文语音');
+    }
+  });
+
   /* ---------- 知识点讲解页 ---------- */
 
   var GrammarTopicView = {
@@ -221,7 +259,7 @@
         '<button class="btn btn-mini" data-action="gt:pause">⏸ 暂停</button>' +
         '<button class="btn btn-mini" data-action="gt:resume">▶ 继续</button>' +
         '<button class="btn btn-mini" data-action="gt:stop">■ 停止</button>' +
-        '</div><div class="muted small grammar-read-note">中文讲解使用设备中文语音；具体音色取决于浏览器和设备已安装的语音。</div></section>' +
+        '</div><div class="muted small grammar-read-note">中文朗读优先使用豆包·Tina老师2.0 语音包；暂未制作豆包音频的中文内容将使用设备语音播报。</div><div class="muted small grammar-read-status hidden" data-zh-status></div></section>' +
 
         '<section class="card scene-card"><div class="card-title">🎯 什么时候用</div>' +
         '<div class="rule-explain">' + esc(t.scene) + '</div></section>' +
@@ -253,6 +291,7 @@
         var texts = t ? topicChineseTexts(t) : [];
         if (!texts.length) { Util.toast('本主题暂无可朗读的中文讲解', 'warn'); return; }
         if (!Speaker.supported) { Util.toast('当前设备或浏览器不支持中文语音合成', 'warn'); return; }
+        zhTtsReport(texts, 'gt:readZh');
         Speaker.speakQueue(texts, { lang: 'zh-CN', rate: 0.92, gap: 450 });
       },
       'gt:pause': function () {
@@ -332,6 +371,15 @@
         var el = document.getElementById('gt-hint-' + d.ri);
         if (el) { el.textContent = '💡 提示：' + Gen.inputHint(q); el.classList.remove('hidden'); }
       },
+      'gt:explainZh': function (d) {
+        var t = topicById(App.state.topicId);
+        var r = t && (t.rules || [])[+d.ri];
+        var q = r && r.quiz ? wrapQuiz(r.quiz, t, 'r' + d.ri) : null;
+        if (q && q.explain) {
+          zhTtsReport([q.explain], 'gt:explainZh');
+          Speaker.speak(q.explain, { lang: 'zh-CN' });
+        }
+      },
       'gt:quizSpeak': function (d, el) {
         var t = topicById(App.state.topicId);
         var r = t.rules[+d.ri];
@@ -383,13 +431,14 @@
       var ref2 = q.kind === 'input' ? (q.answers ? q.answers[0] : q.answer) : q.options[q.answer];
       html += '<div class="fb-banner ' + (done.correct ? 'fb-correct' : 'fb-wrong') + '">' +
         (done.correct ? '🎉 做对了！' + (done.close ? '（忽略大小写/标点后基本一致）' : '') : '✗ 再看看：正确答案 <b>' + esc(ref2) + '</b>') +
-        '<div class="fb-explain">📖 ' + esc(q.explain) + '</div></div>';
+        '<div class="fb-explain">📖 ' + esc(q.explain) + (q.explain ? '<button class="btn btn-mini" data-action="gt:explainZh" data-ri="' + ri + '" style="margin-left:8px">' + Util.icon("volume", 16) + ' 读解析</button>' : '') + '</div></div>';
     }
     html += '</div>';
     return html;
   }
 
   global.GrammarView = GrammarView;
+  GrammarTopicView.zhTtsReport = zhTtsReport;
   global.GrammarTopicView = GrammarTopicView;
   GrammarTopicView.topicById = topicById;
   GrammarTopicView.wrapQuiz = wrapQuiz;

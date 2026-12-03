@@ -27,7 +27,7 @@ const VOICE_LABEL = process.env.TTS_VOICE_LABEL || 'Tina老师2.0';
 
 const RESOURCE_ID = 'seed-tts-2.0';
 const OUT = path.join(REPO, 'audio');
-const TEXTS = path.join(REPO, 'tools', 'tts-texts.json');
+const TEXTS = process.env.TTS_TEXTS ? path.resolve(process.env.TTS_TEXTS) : path.join(REPO, 'tools', 'tts-texts.json');
 const TIME_BUDGET = 90 * 1000; // 单次运行时间预算（秒），可反复运行直至全部完成
 
 function normalize(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
@@ -99,8 +99,14 @@ for (const it of list) {
   await new Promise(r => setTimeout(r, 120));
 }
 
-// 生成/更新清单
+// 生成/更新清单（增量合并：保留现有 manifest 条目——跑中文/英文任一清单都不会覆盖另一语言）
 const all = {};
+let baseCount = 0;
+try {
+  const cur = fs.readFileSync(path.join(OUT, 'manifest.js'), 'utf8');
+  const mm = cur.match(/window\.AUDIO_PACK\s*=\s*(\{[\s\S]*\})\s*;/);
+  if (mm) { const prev = JSON.parse(mm[1]); Object.assign(all, prev.files || {}); baseCount = Object.keys(all).length; }
+} catch (e) { /* 首次生成：无现有清单 */ }
 let missing = 0;
 for (const it of list) {
   const text = normalize(it.text);
@@ -114,7 +120,7 @@ const manifest = { version, voice: VOICE, voiceLabel: VOICE_LABEL, count: Object
 const js = `/* 语音包清单：由 tools/tts-batch.mjs 生成（音色 ${VOICE_LABEL}，version ${version}）。请勿手改。 */\nwindow.AUDIO_PACK = ${JSON.stringify(manifest)};\n`;
 fs.writeFileSync(path.join(OUT, 'manifest.js'), js, 'utf8');
 
-console.log(`\n完成：本轮新合成 ${done}，跳过 ${skipped}，失败 ${failures.length}，清单 ${Object.keys(all).length} 条，缺失 ${missing}`);
+console.log(`\n完成：本轮新合成 ${done}，跳过 ${skipped}，失败 ${failures.length}，清单 ${Object.keys(all).length} 条（合并保留现有 ${baseCount} 条），本次清单缺失 ${missing}`);
 console.log(`清单已写入 audio/manifest.js。提醒：重新生成后请把 sw.js 的 CACHE 版本号 +1。`);
 if (failures.length) {
   fs.writeFileSync(path.join(REPO, 'tools', 'tts-failed.json'), JSON.stringify(failures, null, 1), 'utf8');

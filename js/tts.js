@@ -147,6 +147,18 @@
       return this._speakWithToken(++this._token, text, opts);
     },
 
+    /* 播放通道透明化：每次实际发声派发 tts:channel 事件
+     * （pack=豆包语音包 / device=设备语音 / device-fallback=语音包失败回退设备语音）。
+     * 语法模块监听该事件向用户明示当前音色来源，确保设备语音回退不被误当作豆包音色。 */
+    _emitChannel: function (channel, text, opts) {
+      this.lastChannel = channel;
+      try {
+        document.dispatchEvent(new CustomEvent('tts:channel', {
+          detail: { channel: channel, lang: (opts && opts.lang) || 'en', text: String(text || '').slice(0, 60) }
+        }));
+      } catch (e) { /* 极旧浏览器无 CustomEvent：忽略，不影响播放 */ }
+    },
+
     /* 内部：以指定令牌朗读（队列复用同一令牌，保证链式回调不被自身作废） */
     _speakWithToken: function (token, text, opts) {
       opts = opts || {};
@@ -159,12 +171,14 @@
       /* 通道 1：预生成语音包（豆包同款音色，中英文均优先查找；未命中回退设备语音） */
       var url = global.AudioPack ? AudioPack.lookup(text) : null;
       if (url) {
+        this._emitChannel('pack', text, opts);
         var done = false;
         var finishAudio = function (fallback) {
           if (done || token !== self._token) return;
           done = true;
           if (fallback) {
-            /* 音频播放失败（404/解码/自动播放拦截）→ 回退设备语音 */
+            /* 音频播放失败（404/解码/自动播放拦截）→ 回退设备语音（非静默：派发回退通道事件） */
+            self._emitChannel('device-fallback', text, opts);
             self._speechWithToken(token, text, opts);
           } else if (opts.onend) {
             opts.onend();
@@ -203,6 +217,7 @@
       }
 
       /* 通道 2：设备语音合成 */
+      this._emitChannel('device', text, opts);
       return this._speechWithToken(token, text, opts);
     },
 

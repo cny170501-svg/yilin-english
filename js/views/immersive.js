@@ -279,7 +279,8 @@
       var isLast = idx === rules.length - 1;
       html += '<div class="sp-panel">' +
         '  <div class="sp-panel-head">🗣 中文讲解</div>' +
-        '  <div class="sp-panel-body">「🗣 中文讲解」用设备中文语音朗读本条规则；英文例句用 Tina 语音包播放。</div>' +
+        '  <div class="sp-panel-body">「🗣 中文讲解」优先使用豆包·Tina老师2.0 语音包，暂未制作豆包音频的段落将使用设备语音；英文例句用 Tina 语音包播放。</div>' +
+        '  <div class="muted small hidden" data-zh-status style="padding:0 4px"></div>' +
         '</div>' +
         '<div class="sp-actions">' +
         pill('ig:prev', '‹ 上一条') +
@@ -326,6 +327,7 @@
         var texts = ruleZhTexts(rule);
         if (!texts.length) { Util.toast('本条规则暂无可朗读的中文讲解', 'warn'); return; }
         if (!Speaker.supported) { Util.toast('当前设备或浏览器不支持中文语音合成', 'warn'); return; }
+        if (global.GrammarTopicView && GrammarTopicView.zhTtsReport) GrammarTopicView.zhTtsReport(texts, 'ig:readZh');
         Speaker.speakQueue(texts, { lang: 'zh-CN', rate: 0.92, gap: 450 });
       },
       'ig:stop': function () { Speaker.stop(); },

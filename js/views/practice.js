@@ -225,6 +225,15 @@
       'practice:inputSubmit': function () {
         submitInput();
       },
+      'practice:speakExplain': function () {
+        var s = App.session;
+        if (!s) return;
+        var q = s.questions[s.idx];
+        if (q && q.explain && q.source === 'grammar') {
+          if (global.GrammarTopicView && GrammarTopicView.zhTtsReport) GrammarTopicView.zhTtsReport([q.explain], 'practice:speakExplain');
+          Speaker.speak(q.explain, { lang: 'zh-CN' });
+        }
+      },
       'practice:speakAnswer': function (d, el) {
         var s = App.session;
         if (!s) return;
@@ -645,7 +654,7 @@
       '<div class="fb-line">你的答案：' + esc(userText != null ? userText : '') + '</div>' +
       '<div class="fb-line fb-ans">正确答案：<b>' + esc(correctText != null ? correctText : '') + '</b></div>' +
       (correctText && q.lang !== 'zh' ? '<button class="btn btn-mini" data-action="practice:speakAnswer">' + Util.icon("volume", 18) + ' 听正确答案</button>' : '') +
-      (q.explain ? '<div class="fb-explain">💡 ' + esc(q.explain) + '</div>' : '') +
+      (q.explain ? '<div class="fb-explain">💡 ' + esc(q.explain) + (q.source === 'grammar' ? '<button class="btn btn-mini" data-action="practice:speakExplain" style="margin-left:8px">' + Util.icon("volume", 16) + ' 读解析</button>' : '') + '</div>' : '') +
       '<button class="btn btn-primary btn-block" data-action="practice:next">' + nextLabel + '</button>' +
       '</div>';
     return html;
