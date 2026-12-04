@@ -1,9 +1,15 @@
-/* 知识点数据自动化校验（增强版·YL-KNOWLEDGE-FIX-01）
+/* 知识点数据自动化校验（增强版·YL-KNOWLEDGE-FIX-02：恢复 ID 连续性校验）
  *
  * 用法：node tools/validate-knowledge.mjs [--baseline tools/knowledge-baseline-u1u5.json]
  * 校验 data/unit-knowledge.js（纯读取，不修改任何文件）：
  *   1) 文件可解析、units 键白名单（u1-u8）
- *   2) id 规范：u{N}-{sd|ph|sn|gr|ex}-{序号}，单元内唯一且连续
+ *   2) ID 校验（五类数据 Sounds/Phrases/Sentences/Grammar/Extra 全部经 checkId() 实际执行）：
+ *      - id 存在
+ *      - 格式符合 u{N}-{sd|ph|sn|gr|ex}-{序号}
+ *      - 单元前缀与所属单元一致
+ *      - 分类前缀与所属分类一致
+ *      - 分类内编号从 1 连续递增（无缺号/跳跃）
+ *      - 全局无重复 id
  *   3) 必填字段：phrases 的 id/en/zh/req 全部必填（req ∈ write|read，缺失即错误）；
  *      sentences 的 id/en/zh 必填；sounds.rules 结构；grammar/extra 条目结构与块类型
  *   4) check 标记：仅允许 check:1 或 check:true；并核验 js/views/knowledge.js 的
@@ -12,8 +18,8 @@
  *   6) U1-U5 保护：当前 u1-u5 与基线 fixture（tools/knowledge-baseline-u1u5.json，取自 b9a07166）
  *      做递归结构化比较（数组保序、全字段）；任何业务字段差异=错误；U6/U7 作为新增单元单列
  *   7) 音频命中统计（信息性）：phrases/sentences 的 en 对照 audio/manifest.js 键命中率
- * 输出：单元数、各单元分类条数、id 结果、req 结果、check 数、refUnit 关系、音频统计、
- *       U1-U5 保护结果、错误数、警告数。存在错误时退出码 1。 */
+ * 输出：单元数、各单元分类条数、id 结果（总数/重复/格式/前缀/连续）、req 结果、check 数、
+ *       refUnit 关系、音频统计、U1-U5 保护结果、错误数、警告数。存在错误时退出码 1。 */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -27,6 +33,7 @@ const RENDERER = path.join(REPO, 'js', 'views', 'knowledge.js');
 const ALLOWED_UNITS = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8'];
 const LEGACY_UNITS = ['u1', 'u2', 'u3', 'u4', 'u5'];
 const BLOCK_TYPES = new Set(['text', 'examples', 'tip', 'formula', 'table']);
+const CAT_PREFIX = { sd: 'sounds', ph: 'phrases', sn: 'sentences', gr: 'grammar', ex: 'extra' };
 
 const errors = [];
 const warns = [];
@@ -51,6 +58,7 @@ try {
   audioKeys = new Set(Object.keys(c.window.AUDIO_PACK.files));
 } catch (e) { warn('audio/manifest.js 解析失败（跳过音频命中统计）：' + e.message); }
 const norm = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
 
 // ---- 渲染器能力（check 展示） ----
 let rendererSrc = '';
@@ -65,8 +73,41 @@ const sentBody = fnBody(rendererSrc, 'renderSentences');
 const phraseCanShowCheck = !!(phraseBody && phraseBody.includes('k-check'));
 const sentCanShowCheck = !!(sentBody && sentBody.includes('k-check'));
 
-// ---- 逐单元校验 ----
+// ---- ID 校验（统一入口，五类数据全部实际调用） ----
 const seenIds = new Set();
+let idDupCount = 0, idFormatCount = 0, idUnitPrefixCount = 0, idCatPrefixCount = 0, idSeqCount = 0, idMissingCount = 0;
+const idStats = { total: 0 };
+
+/**
+ * 对单条记录执行完整 ID 校验。
+ * @param it        数据条目
+ * @param uid       所属单元键（如 u6）
+ * @param catPrefix 分类前缀（sd|ph|sn|gr|ex）
+ * @param index     在分类数组中的下标（从 0 起）
+ */
+function checkId(it, uid, catPrefix, index) {
+  const catName = CAT_PREFIX[catPrefix] || catPrefix;
+  idStats.total++;
+  // 1) id 存在
+  if (!it.id) { idMissingCount++; err(`${uid} ${catName}[${index}] 缺 id`); return; }
+  // 6) 全局重复
+  if (seenIds.has(it.id)) { idDupCount++; err(`重复 id：${it.id}`); }
+  seenIds.add(it.id);
+  // 2) 格式
+  const m = String(it.id).match(/^u(\d+)-(sd|ph|sn|gr|ex)-(\d+)$/);
+  if (!m) { idFormatCount++; err(`${it.id}（${uid} ${catName}[${index}]）格式不符合 u{N}-{sd|ph|sn|gr|ex}-{序号}`); return; }
+  const unitNum = m[1], cat = m[2], seq = parseInt(m[3], 10);
+  // 3) 单元前缀
+  const expectUnitNum = uid.replace(/^u/, '');
+  if (unitNum !== expectUnitNum) { idUnitPrefixCount++; err(`${it.id}（${uid} ${catName}[${index}]）单元前缀错误：期望 u${expectUnitNum}，实际 u${unitNum}`); }
+  // 4) 分类前缀
+  if (cat !== catPrefix) { idCatPrefixCount++; err(`${it.id}（${uid} ${catName}[${index}]）分类前缀错误：期望 -${catPrefix}-，实际 -${cat}-`); }
+  // 5) 编号连续（无缺号/跳跃）
+  const expectSeq = index + 1;
+  if (seq !== expectSeq) { idSeqCount++; err(`${it.id}（${uid} ${catName}[${index}]）编号不连续：期望序号 ${expectSeq}，实际 ${seq}（缺号或跳跃）`); }
+}
+
+// ---- 逐单元校验 ----
 const summary = {};
 const checkMarked = { phrases: [], sentences: [] };
 const refRels = [];
@@ -77,18 +118,8 @@ for (const [uid, u] of Object.entries(data.units)) {
   const isLegacy = LEGACY_UNITS.includes(uid);
   if (!ALLOWED_UNITS.includes(uid)) err(`未知单元键：${uid}`);
   const s = summary[uid] = { title: u.title || '(无标题)', legacy: isLegacy, sounds: 0, phrases: 0, sentences: 0, grammar: 0, extra: 0 };
-  const counters = {};
-  const checkId = (it, cat, i) => {
-    if (!it.id) { err(`${uid} ${cat}[${i}] 缺 id`); return; }
-    if (seenIds.has(it.id)) err(`重复 id：${it.id}`);
-    seenIds.add(it.id);
-    counters[cat] = (counters[cat] || 0) + 1;
-    const expect = `${uid}-${cat}-${counters[cat]}`;
-    if (it.id !== expect) err(`id 不连续：期望 ${expect}，实际 ${it.id}（${uid} ${cat}[${i}]）`);
-  };
-  const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
 
-  // sounds
+  // sounds（全部经 checkId）
   if (u.sounds !== undefined && u.sounds !== null) {
     if (typeof u.sounds !== 'object' || Array.isArray(u.sounds)) err(`${uid}.sounds 必须为对象`);
     if (u.sounds.refUnit) {
@@ -99,25 +130,18 @@ for (const [uid, u] of Object.entries(data.units)) {
       if (ref === uid) err(`${uid}.sounds.refUnit 自引用`);
       refRels.push(`${uid} → ${ref}${target && target.sounds ? '（目标 Sounds 有效）' : '（目标无效）'}`);
     }
-    for (const [i, r] of (u.sounds.rules || []).entries()) {
+    (u.sounds.rules || []).forEach((r, i) => {
       s.sounds++;
-      if (!r.id) err(`${uid} sounds.rules[${i}] 缺 id`);
-      else {
-        if (seenIds.has(r.id)) err(`重复 id：${r.id}`);
-        seenIds.add(r.id);
-      }
+      checkId(r, uid, 'sd', i);
       if (!nonEmpty(r.letter)) err(`${r.id || uid + '.rules[' + i + ']'} letter 为空`);
       if (!nonEmpty(r.rule)) err(`${r.id || uid + '.rules[' + i + ']'} rule 为空`);
       if (!Array.isArray(r.examples)) warn(`${r.id || uid + '.rules[' + i + ']'} 无 examples 数组`);
-    }
+    });
   }
-  // phrases：id/en/zh/req 全部必填
-  for (const [i, p] of (u.phrases || []).entries()) {
+  // phrases（全部经 checkId）
+  (u.phrases || []).forEach((p, i) => {
     s.phrases++;
-    if (!p.id) err(`${uid} phrases[${i}] 缺 id`); else {
-      if (seenIds.has(p.id)) err(`重复 id：${p.id}`);
-      seenIds.add(p.id);
-    }
+    checkId(p, uid, 'ph', i);
     if (!nonEmpty(p.en)) err(`${p.id || uid + '.phrases[' + i + ']'} en 为空`);
     if (!nonEmpty(p.zh)) err(`${p.id || uid + '.phrases[' + i + ']'} zh 为空`);
     if (p.req === undefined || p.req === null || p.req === '') { reqMissing++; err(`${p.id || uid + '.phrases[' + i + ']'} req 缺失（必须为 write 或 read）`); }
@@ -130,14 +154,11 @@ for (const [uid, u] of Object.entries(data.units)) {
     }
     audioTotal++;
     if (audioKeys.has(norm(p.en))) audioHitCount++;
-  }
-  // sentences：id/en/zh 必填 + check 展示能力
-  for (const [i, sn] of (u.sentences || []).entries()) {
+  });
+  // sentences（全部经 checkId）
+  (u.sentences || []).forEach((sn, i) => {
     s.sentences++;
-    if (!sn.id) err(`${uid} sentences[${i}] 缺 id`); else {
-      if (seenIds.has(sn.id)) err(`重复 id：${sn.id}`);
-      seenIds.add(sn.id);
-    }
+    checkId(sn, uid, 'sn', i);
     if (!nonEmpty(sn.en)) err(`${sn.id || uid + '.sentences[' + i + ']'} en 为空`);
     if (!nonEmpty(sn.zh)) err(`${sn.id || uid + '.sentences[' + i + ']'} zh 为空`);
     if ('check' in sn) {
@@ -147,20 +168,16 @@ for (const [uid, u] of Object.entries(data.units)) {
     }
     audioTotal++;
     if (audioKeys.has(norm(sn.en))) audioHitCount++;
-  }
-  // grammar / extra
-  for (const key of ['grammar', 'extra']) {
-    for (const [i, g] of (u[key] || []).entries()) {
-      s[key]++;
-      const cat = key === 'grammar' ? 'gr' : 'ex';
-      if (!g.id) err(`${uid} ${key}[${i}] 缺 id`); else {
-        if (seenIds.has(g.id)) err(`重复 id：${g.id}`);
-        seenIds.add(g.id);
-      }
+  });
+  // grammar / extra（全部经 checkId）
+  [['grammar', 'gr'], ['extra', 'ex']].forEach(([key, prefix]) => {
+    (u[key] || []).forEach((g, i) => {
+      s[key === 'grammar' ? 'grammar' : 'extra']++;
+      checkId(g, uid, prefix, i);
       if (!nonEmpty(g.title)) err(`${g.id || uid + '.' + key + '[' + i + ']'} title 为空`);
       if (!Array.isArray(g.blocks) || !g.blocks.length) err(`${g.id || uid + '.' + key + '[' + i + ']'} blocks 为空`);
-      for (const [bi, b] of (g.blocks || []).entries()) {
-        if (!b || !BLOCK_TYPES.has(b.type)) { err(`${g.id || uid + '.' + key + '[' + i + ']'}.blocks[${bi}] type 非法或缺失：${b && b.type}`); continue; }
+      (g.blocks || []).forEach((b, bi) => {
+        if (!b || !BLOCK_TYPES.has(b.type)) { err(`${g.id || uid + '.' + key + '[' + i + ']'}.blocks[${bi}] type 非法或缺失：${b && b.type}`); return; }
         if (['text', 'tip', 'formula'].includes(b.type) && !nonEmpty(b.text)) err(`${g.id || uid + '.' + key + '[' + i + ']'}.blocks[${bi}].text 为空`);
         if (b.type === 'examples') {
           if (!Array.isArray(b.items) || !b.items.length) err(`${g.id || uid + '.' + key + '[' + i + ']'}.blocks[${bi}].items 为空`);
@@ -170,9 +187,9 @@ for (const [uid, u] of Object.entries(data.units)) {
           }
         }
         if (b.type === 'table' && !Array.isArray(b.rows)) err(`${g.id || uid + '.' + key + '[' + i + ']'}.blocks[${bi}] table 缺 rows`);
-      }
-    }
-  }
+      });
+    });
+  });
 }
 
 // refUnit 防嵌套引用（环检测）
@@ -225,12 +242,12 @@ try {
 }
 
 // ---- 汇总输出 ----
-console.log('=== 知识点数据校验汇总（增强版） ===');
+console.log('=== 知识点数据校验汇总（增强版·含 ID 连续性） ===');
 console.log(`单元数量：${Object.keys(data.units).length}（原有 ${LEGACY_UNITS.filter(u => data.units[u]).length} + 新增 ${Object.keys(data.units).filter(u => !LEGACY_UNITS.includes(u)).length}）`);
 for (const [uid, s] of Object.entries(summary)) {
   console.log(`${uid} ${s.title}${s.legacy ? '【原有】' : '【新增】'}: sounds ${s.sounds} / phrases ${s.phrases} / sentences ${s.sentences} / grammar ${s.grammar} / extra ${s.extra}`);
 }
-console.log(`id：共 ${seenIds.size} 个，连续性/唯一性 ${errors.filter(e => e.includes('id')).length ? '存在问题' : '全部通过'}`);
+console.log(`id 校验（五类经 checkId 实际执行）：总计 ${idStats.total}，缺失 ${idMissingCount}，重复 ${idDupCount}，格式错误 ${idFormatCount}，单元前缀错误 ${idUnitPrefixCount}，分类前缀错误 ${idCatPrefixCount}，连续性错误 ${idSeqCount}`);
 console.log(`req 枚举：通过 ${reqOk}，非法 ${reqBad}，缺失 ${reqMissing}`);
 console.log(`check 标记：短语 ${checkMarked.phrases.length}（${checkMarked.phrases.join(', ') || '无'}）；句型 ${checkMarked.sentences.length}（${checkMarked.sentences.join(', ') || '无'}）；非约定值 ${checkValueBad}`);
 console.log(`check 展示能力：renderPhrases ${phraseCanShowCheck ? '√' : '×'} / renderSentences ${sentCanShowCheck ? '√' : '×'}`);
