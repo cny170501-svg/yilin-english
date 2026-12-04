@@ -189,6 +189,7 @@
       }
       html += '<div class="card k-sent' + (st === 'mastered' ? ' is-mastered' : st === 'review' ? ' is-review' : '') + '" id="item-' + sn.id + '">' +
         '<div class="k-item-main">' + body + '</div>' +
+        (sn.check ? '<div class="k-check k-sent-check">⚠️ 原文如此，待核对</div>' : '') +
         '<div class="k-item-ops">' + stateBadge(st) + markButtons(u.id, sn.id, st) + '</div>' +
         '</div>';
     });
