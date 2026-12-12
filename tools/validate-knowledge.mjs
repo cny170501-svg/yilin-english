@@ -96,15 +96,17 @@ function checkId(it, uid, catPrefix, index) {
   // 2) 格式
   const m = String(it.id).match(/^u(\d+)-(sd|ph|sn|gr|ex)-(\d+)$/);
   if (!m) { idFormatCount++; err(`${it.id}（${uid} ${catName}[${index}]）格式不符合 u{N}-{sd|ph|sn|gr|ex}-{序号}`); return; }
-  const unitNum = m[1], cat = m[2], seq = parseInt(m[3], 10);
-  // 3) 单元前缀
+  /* YL-KNOWLEDGE-FIX-03：严格全串比较——parseInt 会把 01/001 折叠成 1，导致前导零 ID 逃过连续性检查。
+     最终门禁是完整规范字符串比较；正则仅用于对不通过者做错误分类。 */
+  const expectedId = `${uid}-${catPrefix}-${index + 1}`;
+  if (it.id === expectedId) return; // 严格全串一致 = 完全规范
+  // 3)~5) 未通过：按维度分类报告
+  const unitNum = m[1], cat = m[2], seqStr = m[3];
   const expectUnitNum = uid.replace(/^u/, '');
-  if (unitNum !== expectUnitNum) { idUnitPrefixCount++; err(`${it.id}（${uid} ${catName}[${index}]）单元前缀错误：期望 u${expectUnitNum}，实际 u${unitNum}`); }
-  // 4) 分类前缀
-  if (cat !== catPrefix) { idCatPrefixCount++; err(`${it.id}（${uid} ${catName}[${index}]）分类前缀错误：期望 -${catPrefix}-，实际 -${cat}-`); }
-  // 5) 编号连续（无缺号/跳跃）
-  const expectSeq = index + 1;
-  if (seq !== expectSeq) { idSeqCount++; err(`${it.id}（${uid} ${catName}[${index}]）编号不连续：期望序号 ${expectSeq}，实际 ${seq}（缺号或跳跃）`); }
+  if (unitNum !== expectUnitNum) { idUnitPrefixCount++; err(`${it.id}（${uid} ${catName}[${index}]）单元前缀错误：期望 u${expectUnitNum}，实际 u${unitNum}`); return; }
+  if (cat !== catPrefix) { idCatPrefixCount++; err(`${it.id}（${uid} ${catName}[${index}]）分类前缀错误：期望 -${catPrefix}-，实际 -${cat}-`); return; }
+  if (/^0[0-9]+$/.test(seqStr)) { idSeqCount++; err(`${it.id}（${uid} ${catName}[${index}]）序号含前导零：期望 ${expectedId}`); return; }
+  idSeqCount++; err(`${it.id}（${uid} ${catName}[${index}]）编号不连续：期望 ${expectedId}，实际 ${it.id}`);
 }
 
 // ---- 逐单元校验 ----
