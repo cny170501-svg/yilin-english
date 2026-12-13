@@ -114,6 +114,7 @@
 
     _ensureAudio: function () {
       if (this._audioEl) return this._audioEl;
+      var self = this; /* FIX-02：闭包捕获 this（此前引用到 window.self，playing/waiting 派发必抛错） */
       var a = new Audio();
       a.preload = 'auto';
       /* 实际发声/缓冲事件 → 状态事件（按钮动画与真实播放同步） */
@@ -164,10 +165,11 @@
     },
 
     /* 播放状态事件总线（喇叭按钮反馈/UI 状态驱动）：
-       tts:start 新朗读开始；tts:loading 音频加载中；tts:playing 实际发声；tts:end 结束/停止/被打断 */
-    _emitTts: function (type, text) {
+       tts:start 新朗读开始（detail.btn=触发按钮，util.js 据此单点激活）；
+       tts:loading 音频加载中；tts:playing 实际发声；tts:end 结束/停止/被打断 */
+    _emitTts: function (type, text, btn) {
       try {
-        document.dispatchEvent(new CustomEvent(type, { detail: { text: String(text || '').slice(0, 80) } }));
+        document.dispatchEvent(new CustomEvent(type, { detail: { text: String(text || '').slice(0, 80), btn: btn || null } }));
       } catch (e) { /* 极旧浏览器忽略 */ }
     },
 
@@ -179,7 +181,9 @@
         return false;
       }
       var self = this;
-      this._emitTts('tts:start', text);
+      /* FIX-02 事件顺序：end（清上一按钮）→ start（单点激活本次按钮）→ loading → playing → end（复位）。
+         speak() 入口已派发 end；此处 start 携带触发按钮，util.js 只激活这一个按钮 */
+      this._emitTts('tts:start', text, opts.btn);
 
       /* 通道 1：预生成语音包（豆包同款音色，中英文均优先查找；未命中回退设备语音） */
       var url = global.AudioPack ? AudioPack.lookup(text) : null;
@@ -200,7 +204,9 @@
         var a = this._ensureAudio();
         this._stopAudio();
         this._audioMode = true;
-        a.onended = function () { self._emitTts('tts:end', text); finishAudio(false); };
+        /* FIX-02：end 派发加令牌守卫——旧音频自然播完与新 speak 竞态时，
+           若令牌已换新则不再派发 end（否则会擦掉新按钮刚被 start 激活的状态） */
+        a.onended = function () { if (token === self._token) self._emitTts('tts:end', text); finishAudio(false); };
         a.onerror = function () { finishAudio(true); };
         a.onabort = function () { /* stop() 主动中止：不算完成也不回退 */ };
         /* 同源快速重播：目标已加载时跳过换源重载（iOS 换源延迟 100-300ms 主因） */
@@ -248,6 +254,8 @@
       this._audioMode = false;
       if (!this.supported) {
         Util.toast('当前浏览器不支持语音朗读，建议使用 Safari 或 Chrome', 'warn');
+        /* FIX-02：不可用路径也要派发 end，保证按钮状态最终复位 */
+        self._emitTts('tts:end', text);
         if (opts.onend) opts.onend();
         return false;
       }
@@ -279,9 +287,14 @@
       u.pitch = opts.pitch != null ? opts.pitch : 1;
 
       var finished = false;
+      /* FIX-02：设备语音通道接入状态事件链——
+         finish 内派发 tts:end（令牌守卫在前：被打断/停止时早退不派发，
+         避免"新 speak 的 end→start 已激活新按钮、旧句错误回调再清一次"的竞态）；
+         u.onstart 派发 tts:playing，加载/发声状态与设备语音真实衔接 */
       var finish = function (err) {
         if (finished || token !== Speaker._token) return;
         finished = true;
+        self._emitTts('tts:end', text);
         if (err) {
           Util.toast('朗读失败，请再点一次试试', 'warn');
           if (opts.onend) opts.onend();
@@ -289,6 +302,7 @@
           opts.onend();
         }
       };
+      u.onstart = function () { self._emitTts('tts:playing', text); };
       u.onend = function () { finish(false); };
       u.onerror = function (e) {
         /* 主动取消不算错误 */
@@ -310,6 +324,8 @@
         synth.speak(u);
       } catch (e) {
         Util.toast('朗读失败：' + (e.message || e), 'warn');
+        /* FIX-02：同步抛错路径同样派发 end 复位状态 */
+        self._emitTts('tts:end', text);
         if (opts.onend) opts.onend();
         return false;
       }

@@ -70,25 +70,23 @@
       }, 2200);
     },
 
-    /* 播放语音并给触发按钮加状态三态反馈：
-       is-playing 点击即亮 → is-loading 音频加载中 → is-audio-playing 实际发声（事件驱动）。
-       新朗读开始/停止/被打断时清旧按钮（tts.js 派发事件），杜绝状态残留 */
+    /* 播放语音并给触发按钮加状态三态反馈（YL-MOBILE-AUDIO-UX-FIX-02 重构）：
+       is-playing 点击即亮 → is-loading 音频加载中 → is-audio-playing 实际发声。
+       按钮经 opts.btn 传入 Speaker，由 tts:start 事件单点激活（_spkBtn 唯一登记），
+       后续 loading/playing/end 事件只驱动该按钮——不再预写/重写类名，
+       消除 speak() 入口同步 tts:end 与预写类名之间的竞态 */
     speakWithState: function (text, btn) {
       if (!text) return;
-      /* 清所有已标记按钮（CSS 扫描，不依赖变量） */
-      document.querySelectorAll('.is-playing, .is-loading, .is-audio-playing').forEach(function (el) {
-        el.classList.remove('is-playing', 'is-loading', 'is-audio-playing');
-      });
-      if (btn && btn.classList) btn.classList.add('is-playing');
-      Speaker.speak(text, {
-        onend: function () {
-          document.querySelectorAll('.is-playing, .is-loading, .is-audio-playing').forEach(function (el) {
-            el.classList.remove('is-playing', 'is-loading', 'is-audio-playing');
-          });
-        }
-      });
-      /* Speaker.speak 同步触发 stop/'tts:end' 可能清状态——重断言 */
-      if (btn && btn.classList) btn.classList.add('is-playing');
+      Speaker.speak(text, { btn: btn || null });
+    },
+
+    /* 预取转发（FIX-02）：视图经 Util 统一调用；AudioPack 未就绪时其内部自行暂存。
+       此前 util.js 未定义该方法，unit/knowledge 的调用被 if 守卫静默跳过——预取从未生效 */
+    enqueuePrefetch: function (texts) {
+      if (global.AudioPack && typeof global.AudioPack.enqueuePrefetch === 'function') {
+        return global.AudioPack.enqueuePrefetch(texts);
+      }
+      return 0;
     }
   };
 
@@ -116,16 +114,39 @@
 
   global.Util = Util;
 
-  /* 播放状态事件驱动（tts.js 派发）：三态联动到当前触发按钮 */
+  /* 播放状态事件驱动（tts.js 派发，FIX-02 重构）：
+     三态只作用于 speakWithState 请求的当前按钮（_spkBtn），
+     不再全局扫描类名——连续播放按钮（unit/practice 自管理 is-playing）不再被误伤 */
+  var _spkBtn = null;
+  function _spkClear() {
+    if (_spkBtn && _spkBtn.classList) {
+      _spkBtn.classList.remove('is-playing', 'is-loading', 'is-audio-playing');
+    }
+    _spkBtn = null;
+  }
+  document.addEventListener('tts:start', function (ev) {
+    var b = ev.detail && ev.detail.btn;
+    if (b && b.classList && b.isConnected !== false) {
+      _spkBtn = b;
+      b.classList.add('is-playing');
+    } else {
+      _spkBtn = null;
+    }
+  });
   document.addEventListener('tts:loading', function () {
-    document.querySelectorAll('.is-playing').forEach(function (el) { el.classList.remove('is-playing'); el.classList.add('is-loading'); });
+    if (_spkBtn && _spkBtn.classList && _spkBtn.classList.contains('is-playing')) {
+      _spkBtn.classList.remove('is-playing');
+      _spkBtn.classList.add('is-loading');
+    }
   });
   document.addEventListener('tts:playing', function () {
-    document.querySelectorAll('.is-loading').forEach(function (el) { el.classList.remove('is-loading'); el.classList.add('is-audio-playing'); });
+    if (_spkBtn && _spkBtn.classList &&
+        (_spkBtn.classList.contains('is-loading') || _spkBtn.classList.contains('is-playing'))) {
+      _spkBtn.classList.remove('is-loading', 'is-playing');
+      _spkBtn.classList.add('is-audio-playing');
+    }
   });
   document.addEventListener('tts:end', function () {
-    document.querySelectorAll('.is-playing, .is-loading, .is-audio-playing').forEach(function (el) {
-      el.classList.remove('is-playing', 'is-loading', 'is-audio-playing');
-    });
+    _spkClear();
   });
 })(window);

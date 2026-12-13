@@ -12,12 +12,19 @@
   var AudioPack = {
     ready: false,
     map: null,
-    /* 预取队列（YL-MOBILE-AUDIO-UX-FIX-01）：手势门控+串行+去重 */
+    /* 预取队列（YL-MOBILE-AUDIO-UX-FIX-02 重构）：
+       - 替换式：每次页面渲染重设队列，只保留当前页面所需内容（防跨页累积）
+       - 成功才标 _pfDone；失败不标，队列内有限重试（≤2 次、3 秒退避），
+         重试耗尽后留待下次页面渲染自然重试
+       - 播放让路：tts:start 暂停预取，tts:end 后 1.2 秒恢复（与正式点读不争抢网络） */
     _pfQueue: [],
     _pfDone: {},
+    _pfFail: {},
     _pfPending: [],
     _pfAllowed: false,
     _pfBusy: false,
+    _pfPaused: false,
+    _pfResumeTimer: null,
     count: 0,
     voice: '',
     voiceLabel: '',
@@ -40,9 +47,9 @@
           if (global.App && typeof global.App.rerender === 'function') {
             try { global.App.rerender(); } catch (e) { /* 忽略 */ }
           }
-          /* 清单就绪后冲刷视图登记的预取队列 */
-          if (self._pending && self._pending.length) {
-            var pp = self._pending; self._pending = [];
+          /* 清单就绪后冲刷视图登记的预取队列（替换式，见 enqueuePrefetch） */
+          if (self._pfPending && self._pfPending.length) {
+            var pp = self._pfPending; self._pfPending = [];
             try { self.enqueuePrefetch(pp); } catch (e) { /* 忽略 */ }
           }
         }
@@ -69,46 +76,79 @@
       return f ? ('audio/' + f + '?v=' + encodeURIComponent(this.version)) : null;
     },
 
-    /* 手势门控预取（YL-MOBILE-AUDIO-UX-FIX-01）：
-       首次用户交互后，把视图登记的音频提前拉取（有界串行），
-       使首次点读时音频已在 HTTP/SW 运行时缓存中，把网络延迟移出关键路径。
-       不预取全部 1273 条——仅视图登记的前 N 条。 */
+    /* 页面范围预取（YL-MOBILE-AUDIO-UX-FIX-02）：
+       手势门控 + 串行 + 去重；替换式队列——每次调用重设队列，
+       只保留当前学习页面登记的内容（单页上限 16），不累积其他页面。
+       不预取全部 1273 条。 */
     enqueuePrefetch: function (texts) {
+      var list = (texts || []).slice(0, 16);
       if (!this.ready) {
-        /* 清单未就绪：暂存，onload 后冲刷 */
-        this._pending = (this._pending || []).concat(texts || []);
-        return this._pending.length;
+        /* 清单未就绪：暂存（替换式），onload 后冲刷 */
+        this._pfPending = list;
+        return list.length;
       }
-      var added = 0;
-      for (var i = 0; i < (texts || []).length && added < 12; i++) {
-        var t = normalize(texts[i]);
+      var queue = [];
+      for (var i = 0; i < list.length; i++) {
+        var t = normalize(list[i]);
         if (!t) continue;
         var f = this.map[t];
-        if (!f || this._pfDone[f]) continue;
-        this._pfDone[f] = true;
-        this._pfQueue.push('audio/' + f);
-        added++;
+        if (!f) continue;
+        var key = 'audio/' + f;
+        if (this._pfDone[key]) continue;
+        if (queue.indexOf(key) >= 0) continue;
+        queue.push(key);
       }
-      if (this._pfAllowed) this.drainPrefetch();
-      return this._pfQueue.length;
+      /* 替换：丢弃其他页面残留的待取项（正在取的一项不受影响，取完按成功/失败处理） */
+      this._pfQueue = queue;
+      if (this._pfAllowed && !this._pfPaused) this.drainPrefetch();
+      return queue.length;
     },
     drainPrefetch: function () {
-      if (!this._pfAllowed || this._pfBusy) return;
-      var self = this;
+      if (!this._pfAllowed || this._pfPaused || this._pfBusy) return;
       var next = this._pfQueue.shift();
       if (!next) return;
+      var self = this;
       this._pfBusy = true;
       fetch(next, { cache: 'reload' }).then(function (res) {
         /* 成功响应经 SW fetch 处理器回写运行时缓存（与点读同路径） */
-        return res.ok ? res.blob() : null;
-      }).catch(function () { return null; }).then(function () {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.blob();
+      }).then(function () {
+        /* 成功才标记完成；失败不标（保留重试资格） */
+        self._pfDone[next] = true;
+        if (self._pfFail[next]) { delete self._pfFail[next]; }
         self._pfBusy = false;
         self.drainPrefetch();
+      }).catch(function () {
+        /* 有限重试：队列内补试至多 2 次（3 秒退避）；耗尽后不标完成，
+           留待下次页面渲染自然重试 */
+        var n = (self._pfFail[next] || 0) + 1;
+        self._pfFail[next] = n;
+        if (self._pfQueue.indexOf(next) < 0 && n <= 2) self._pfQueue.push(next);
+        self._pfBusy = false;
+        if (self._pfQueue.length) {
+          setTimeout(function () { self.drainPrefetch(); }, 3000);
+        }
       });
     },
     armPrefetch: function () {
       this._pfAllowed = true;
-      this.drainPrefetch();
+      if (!this._pfPaused) this.drainPrefetch();
+    },
+    /* 播放让路（FIX-02）：点读开始即暂停预取，结束后 1.2 秒恢复——
+       预取请求不再与正式音频播放争抢网络（队列说话期间按句暂停/恢复） */
+    _pauseForPlayback: function () {
+      this._pfPaused = true;
+      if (this._pfResumeTimer) { clearTimeout(this._pfResumeTimer); this._pfResumeTimer = null; }
+    },
+    _resumeAfterPlayback: function () {
+      var self = this;
+      if (this._pfResumeTimer) clearTimeout(this._pfResumeTimer);
+      this._pfResumeTimer = setTimeout(function () {
+        self._pfResumeTimer = null;
+        self._pfPaused = false;
+        self.drainPrefetch();
+      }, 1200);
     },
 
     /* 设置页展示用 */
@@ -127,5 +167,10 @@
       document.removeEventListener('pointerdown', pfArm);
       AudioPack.armPrefetch();
     }, false);
+  } catch (e) { /* 忽略 */ }
+  /* 播放让路（FIX-02）：监听 tts.js 状态事件，点读期间暂停预取、结束后恢复 */
+  try {
+    document.addEventListener('tts:start', function () { AudioPack._pauseForPlayback(); }, false);
+    document.addEventListener('tts:end', function () { AudioPack._resumeAfterPlayback(); }, false);
   } catch (e) { /* 忽略 */ }
 })(window);
