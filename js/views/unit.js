@@ -96,7 +96,13 @@
 
     actions: {
       'unit:tab': function (d) {
+        /* FIX-04：真正切换到不同 Tab 时才递增预取批次——同 Tab 重复点击不动批次，
+           避免 App.rerender 重复渲染造成批次被无意义清空 */
+        var prevTab = App.state.unitTab || 'words';
         App.state.unitTab = d.tab;
+        if (d.tab !== prevTab && global.AudioPack && typeof global.AudioPack.nextPrefetchBatch === 'function') {
+          global.AudioPack.nextPrefetchBatch();
+        }
         App.rerender();
       },
 

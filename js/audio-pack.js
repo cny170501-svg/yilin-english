@@ -40,6 +40,15 @@
       this._pfQueue = [];
       this._pfPending = [];
     },
+
+    /* FIX-04：单元页内部 Tab 切换（words/sentences/grammar/practice，App.rerender
+       不触发 hashchange）的显式批次入口——由视图在真正切换到不同 Tab 时调用。
+       与 hashchange 页面批次共用同一 _nextGeneration：旧 Tab 在途请求可自然完成
+       （成功仍记 _pfDone），失败不重入新 Tab 队列、重试定时器被批次校验拦截。
+       同 Tab 重复点击由视图侧守卫，不会调用本入口（避免批次被无意义清空）。 */
+    nextPrefetchBatch: function () {
+      this._nextGeneration();
+    },
     count: 0,
     voice: '',
     voiceLabel: '',
