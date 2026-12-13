@@ -4,7 +4,7 @@
       全部成功才 skipWaiting（全文件唯一一处）；任一失败 → 清理本版半成品缓存并 rethrow（新版作废，旧版继续服务）。
    R2 激活命名空间清理——仅删除本项目旧版本缓存 /^yilin-english-v\d+$/，不影响其他项目缓存。
    版本升级时改 CACHE 号即可（v39 → v40）。 */
-var CACHE = 'yilin-english-v43';
+var CACHE = 'yilin-english-v44';
 var OWN_OLD = /^yilin-english-v\d+$/;
 var ASSETS = [
   './',
@@ -50,7 +50,7 @@ var ASSETS = [
   /* 音频包清单（mp3 体积较大，按需在首次播放时由 fetch 处理器缓存）
      fb6f816f9d71a438.wav = Labour 教材真人读音（baf729c），预缓存保证离线可用 */
   './audio/manifest.js',
-  './audio/fb6f816f9d71a438.wav',
+  './audio/fb6f816f9d71a438.mp3',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
