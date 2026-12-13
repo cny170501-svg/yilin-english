@@ -12,11 +12,16 @@
   var AudioPack = {
     ready: false,
     map: null,
-    /* 预取队列（YL-MOBILE-AUDIO-UX-FIX-02 重构）：
-       - 替换式：每次页面渲染重设队列，只保留当前页面所需内容（防跨页累积）
-       - 成功才标 _pfDone；失败不标，队列内有限重试（≤2 次、3 秒退避），
-         重试耗尽后留待下次页面渲染自然重试
-       - 播放让路：tts:start 暂停预取，tts:end 后 1.2 秒恢复（与正式点读不争抢网络） */
+    /* 预取队列（YL-MOBILE-AUDIO-UX-FIX-03：页面批次 + 合并式登记）：
+       - 批次隔离：hashchange 递增 _pfGen 并重置当前页登记；旧批次在途请求可自然完成
+         （成功记入 _pfDone 避免重复下载），失败不得重入新页面队列，重试定时器不跨页执行
+       - 合并式登记：同一页面多个内容区（短语+句型等）合并入队、同文件去重；
+         App.rerender 重复登记不增长（_pfGenAdded 去重）；当前页面总量上限 16
+       - 成功才标 _pfDone；失败队列内有限重试（≤2 次、3 秒退避）
+       - 播放让路：tts:start 暂停预取，tts:end 后 1.2 秒恢复 */
+    _pfGen: 1,
+    _pfGenCount: 0,
+    _pfGenAdded: {},
     _pfQueue: [],
     _pfDone: {},
     _pfFail: {},
@@ -25,6 +30,16 @@
     _pfBusy: false,
     _pfPaused: false,
     _pfResumeTimer: null,
+    _pfMaxPerPage: 16,
+
+    /* 页面切换：批次递增，旧页登记与待取队列整体作废（成功缓存 _pfDone 保留） */
+    _nextGeneration: function () {
+      this._pfGen++;
+      this._pfGenCount = 0;
+      this._pfGenAdded = {};
+      this._pfQueue = [];
+      this._pfPending = [];
+    },
     count: 0,
     voice: '',
     voiceLabel: '',
@@ -76,58 +91,72 @@
       return f ? ('audio/' + f + '?v=' + encodeURIComponent(this.version)) : null;
     },
 
-    /* 页面范围预取（YL-MOBILE-AUDIO-UX-FIX-02）：
-       手势门控 + 串行 + 去重；替换式队列——每次调用重设队列，
-       只保留当前学习页面登记的内容（单页上限 16），不累积其他页面。
-       不预取全部 1273 条。 */
+    /* 页面范围预取（YL-MOBILE-AUDIO-UX-FIX-03）：
+       手势门控 + 串行 + 合并式登记——同一页面多个内容区多次调用时
+       合并入队（去重、上限 _pfMaxPerPage），不互相覆盖、不因重复渲染累积。 */
     enqueuePrefetch: function (texts) {
-      var list = (texts || []).slice(0, 16);
+      var list = (texts || []).slice(0, 24);
       if (!this.ready) {
-        /* 清单未就绪：暂存（替换式），onload 后冲刷 */
-        this._pfPending = list;
-        return list.length;
+        /* 清单未就绪：按文本合并暂存（去重 + 上限），onload 后冲刷 */
+        for (var p = 0; p < list.length; p++) {
+          var t0 = normalize(list[p]);
+          if (t0 && this._pfPending.indexOf(t0) < 0 && this._pfPending.length < this._pfMaxPerPage) {
+            this._pfPending.push(t0);
+          }
+        }
+        return this._pfPending.length;
       }
-      var queue = [];
+      var added = 0;
       for (var i = 0; i < list.length; i++) {
+        if (this._pfGenCount >= this._pfMaxPerPage) break; /* 当前页面预取总量上限 */
         var t = normalize(list[i]);
         if (!t) continue;
         var f = this.map[t];
         if (!f) continue;
         var key = 'audio/' + f;
-        if (this._pfDone[key]) continue;
-        if (queue.indexOf(key) >= 0) continue;
-        queue.push(key);
+        if (this._pfDone[key]) continue;       /* 已成功：不重复下载 */
+        if (this._pfGenAdded[key]) continue;   /* 本页已登记（含在途）：去重，重复渲染不增长 */
+        this._pfGenAdded[key] = true;
+        this._pfGenCount++;
+        this._pfQueue.push(key);
+        added++;
       }
-      /* 替换：丢弃其他页面残留的待取项（正在取的一项不受影响，取完按成功/失败处理） */
-      this._pfQueue = queue;
-      if (this._pfAllowed && !this._pfPaused) this.drainPrefetch();
-      return queue.length;
+      if (added && this._pfAllowed && !this._pfPaused) this.drainPrefetch();
+      return this._pfGenCount;
     },
     drainPrefetch: function () {
       if (!this._pfAllowed || this._pfPaused || this._pfBusy) return;
       var next = this._pfQueue.shift();
       if (!next) return;
       var self = this;
+      var gen = this._pfGen; /* 批次标识：回调内校验，旧批次不得污染新页面 */
       this._pfBusy = true;
       fetch(next, { cache: 'reload' }).then(function (res) {
         /* 成功响应经 SW fetch 处理器回写运行时缓存（与点读同路径） */
         if (!res.ok) throw new Error('http ' + res.status);
         return res.blob();
       }).then(function () {
-        /* 成功才标记完成；失败不标（保留重试资格） */
+        /* 成功：无论哪一批次都记入成功缓存（避免重复下载），随后移交当前批次排水 */
         self._pfDone[next] = true;
         if (self._pfFail[next]) { delete self._pfFail[next]; }
         self._pfBusy = false;
         self.drainPrefetch();
       }).catch(function () {
-        /* 有限重试：队列内补试至多 2 次（3 秒退避）；耗尽后不标完成，
-           留待下次页面渲染自然重试 */
+        self._pfBusy = false;
+        if (gen !== self._pfGen) {
+          /* 旧批次失败：不得重入新页面队列，也不安排重试；移交当前批次排水 */
+          self.drainPrefetch();
+          return;
+        }
+        /* 同批次失败：有限重试（队列内补试至多 2 次，3 秒退避）；耗尽后不标完成，
+           留待下次页面渲染（新批次）自然重试 */
         var n = (self._pfFail[next] || 0) + 1;
         self._pfFail[next] = n;
         if (self._pfQueue.indexOf(next) < 0 && n <= 2) self._pfQueue.push(next);
-        self._pfBusy = false;
         if (self._pfQueue.length) {
-          setTimeout(function () { self.drainPrefetch(); }, 3000);
+          setTimeout(function () {
+            if (gen === self._pfGen) self.drainPrefetch(); /* 旧批次重试定时器不跨页执行 */
+          }, 3000);
         }
       });
     },
@@ -172,5 +201,10 @@
   try {
     document.addEventListener('tts:start', function () { AudioPack._pauseForPlayback(); }, false);
     document.addEventListener('tts:end', function () { AudioPack._resumeAfterPlayback(); }, false);
+  } catch (e) { /* 忽略 */ }
+  /* 页面批次（FIX-03）：hash 路由切换即递增批次——旧页队列/登记作废，
+     旧批次在途请求回调内校验批次，不得污染新页面 */
+  try {
+    window.addEventListener('hashchange', function () { AudioPack._nextGeneration(); }, false);
   } catch (e) { /* 忽略 */ }
 })(window);
