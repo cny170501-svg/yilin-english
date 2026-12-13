@@ -360,8 +360,15 @@ body.ui2 .word-en { font-size: 16.5px; color: var(--u2-ink); }
 body.ui2 .word-zh { color: var(--u2-ink2); }
 body.ui2 .ex-zh { color: var(--u2-ink2); }
 body.ui2 .word-card .icon-btn { color: var(--u2-accent); }
-body.ui2 .icon-btn { background: var(--u2-accent-soft); color: var(--u2-accent); }
-body.ui2 .icon-btn:active { background: var(--u2-accent); color: #fff; }
+body.ui2 .icon-btn { background: var(--u2-accent-soft); color: var(--u2-accent); transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease; }
+body.ui2 .icon-btn:active { background: var(--u2-accent); color: #fff; transform: scale(0.9); }
+/* 喇叭按钮三态（YL-MOBILE-AUDIO-UX-FIX-01）：等待脉冲/播放呼吸（事件驱动） */
+body.ui2 .icon-btn.is-loading, body.ui2 .btn-mini.is-loading { animation: voice-wait 0.9s ease-in-out infinite; }
+body.ui2 .icon-btn.is-audio-playing, body.ui2 .btn-mini.is-audio-playing { background: var(--u2-accent); color: #fff; animation: voice-pulse 1.2s ease-in-out infinite; }
+@keyframes voice-wait {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
 body.ui2 .icon-btn.is-playing { background: var(--u2-accent-soft); color: var(--u2-accent); }
 body.ui2 .word-card.playing,
 body.ui2 .sent-card.playing { border-color: var(--u2-accent); box-shadow: 0 0 0 3px var(--u2-accent-soft); }

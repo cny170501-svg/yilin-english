@@ -101,10 +101,7 @@
       },
 
       'unit:playWord': function (d, el) {
-        if (el && el.classList) el.classList.add('is-playing');
-        Speaker.speak(d.text, {
-          onend: function () { if (el && el.classList) el.classList.remove('is-playing'); }
-        });
+        Util.speakWithState(d.text, el);
         if (d.unit) Store.recordPlay(d.unit);
       },
 
@@ -241,6 +238,8 @@
   }
 
   function renderWords(u) {
+    /* 预取可见单词音频（有界），首次点读零网络等待 */
+    if (global.Util && Util.enqueuePrefetch) Util.enqueuePrefetch((u.words || []).slice(0, 8).map(function (w) { return w.en; }));
     var showZh = App.state.showZh;
     var filter = App.state.unitWordFilter || 'all';
     var words = filteredWords(u);

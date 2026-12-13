@@ -12,6 +12,12 @@
   var AudioPack = {
     ready: false,
     map: null,
+    /* 预取队列（YL-MOBILE-AUDIO-UX-FIX-01）：手势门控+串行+去重 */
+    _pfQueue: [],
+    _pfDone: {},
+    _pfPending: [],
+    _pfAllowed: false,
+    _pfBusy: false,
     count: 0,
     voice: '',
     voiceLabel: '',
@@ -33,6 +39,11 @@
           /* 首屏可能已在清单加载完成前渲染（如设置页语音卡片），补一次重渲染 */
           if (global.App && typeof global.App.rerender === 'function') {
             try { global.App.rerender(); } catch (e) { /* 忽略 */ }
+          }
+          /* 清单就绪后冲刷视图登记的预取队列 */
+          if (self._pending && self._pending.length) {
+            var pp = self._pending; self._pending = [];
+            try { self.enqueuePrefetch(pp); } catch (e) { /* 忽略 */ }
           }
         }
       };
@@ -58,6 +69,48 @@
       return f ? ('audio/' + f + '?v=' + encodeURIComponent(this.version)) : null;
     },
 
+    /* 手势门控预取（YL-MOBILE-AUDIO-UX-FIX-01）：
+       首次用户交互后，把视图登记的音频提前拉取（有界串行），
+       使首次点读时音频已在 HTTP/SW 运行时缓存中，把网络延迟移出关键路径。
+       不预取全部 1273 条——仅视图登记的前 N 条。 */
+    enqueuePrefetch: function (texts) {
+      if (!this.ready) {
+        /* 清单未就绪：暂存，onload 后冲刷 */
+        this._pending = (this._pending || []).concat(texts || []);
+        return this._pending.length;
+      }
+      var added = 0;
+      for (var i = 0; i < (texts || []).length && added < 12; i++) {
+        var t = normalize(texts[i]);
+        if (!t) continue;
+        var f = this.map[t];
+        if (!f || this._pfDone[f]) continue;
+        this._pfDone[f] = true;
+        this._pfQueue.push('audio/' + f);
+        added++;
+      }
+      if (this._pfAllowed) this.drainPrefetch();
+      return this._pfQueue.length;
+    },
+    drainPrefetch: function () {
+      if (!this._pfAllowed || this._pfBusy) return;
+      var self = this;
+      var next = this._pfQueue.shift();
+      if (!next) return;
+      this._pfBusy = true;
+      fetch(next, { cache: 'reload' }).then(function (res) {
+        /* 成功响应经 SW fetch 处理器回写运行时缓存（与点读同路径） */
+        return res.ok ? res.blob() : null;
+      }).catch(function () { return null; }).then(function () {
+        self._pfBusy = false;
+        self.drainPrefetch();
+      });
+    },
+    armPrefetch: function () {
+      this._pfAllowed = true;
+      this.drainPrefetch();
+    },
+
     /* 设置页展示用 */
     describe: function () {
       if (!this.ready) return null;
@@ -68,4 +121,11 @@
   AudioPack.normalize = normalize;
   global.AudioPack = AudioPack;
   AudioPack.init();
+  /* 手势门控：首次用户交互后启动预取（iOS 无手势的网络音频请求可能被拦） */
+  try {
+    document.addEventListener('pointerdown', function pfArm() {
+      document.removeEventListener('pointerdown', pfArm);
+      AudioPack.armPrefetch();
+    }, false);
+  } catch (e) { /* 忽略 */ }
 })(window);

@@ -131,6 +131,7 @@
 
   function renderPhrases(u, showZh) {
     var list = u.phrases || [];
+    if (global.Util && Util.enqueuePrefetch) Util.enqueuePrefetch(list.slice(0, 8).map(function (p) { return p.en; }));
     if (!list.length) return '<div class="card empty-card">原文资料未提供本单元 Phrases 内容</div>';
     var filter = phraseFilter();
     var visible = list.filter(function (p) {
@@ -167,6 +168,7 @@
 
   function renderSentences(u, showZh) {
     var list = u.sentences || [];
+    if (global.Util && Util.enqueuePrefetch) Util.enqueuePrefetch(list.slice(0, 8).map(function (s) { return s.en; }));
     if (!list.length) return '<div class="card empty-card">原文资料未提供本单元 Sentences 内容</div>';
     var html = '<div class="k-req">点击喇叭逐句点读；顶部「全部朗读」可整组连续播放。英文句子开头首字母要大写哦！</div>';
     html += '<div class="k-list">';
@@ -365,10 +367,7 @@
         App.rerender();
       },
       'kn:speak': function (d, el) {
-        if (el && el.classList) el.classList.add('is-playing');
-        Speaker.speak(d.tts || d.text, {
-          onend: function () { if (el && el.classList) el.classList.remove('is-playing'); }
-        });
+        Util.speakWithState(d.tts || d.text, el);
       },
       'kn:playAll': function () {
         var u = getUnit(App.state.knowledgeUnitId);

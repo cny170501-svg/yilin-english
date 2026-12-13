@@ -70,13 +70,25 @@
       }, 2200);
     },
 
-    /* 播放语音并给触发按钮加"播放中"状态（图标呼吸），结束或被打断时移除 */
+    /* 播放语音并给触发按钮加状态三态反馈：
+       is-playing 点击即亮 → is-loading 音频加载中 → is-audio-playing 实际发声（事件驱动）。
+       新朗读开始/停止/被打断时清旧按钮（tts.js 派发事件），杜绝状态残留 */
     speakWithState: function (text, btn) {
       if (!text) return;
+      /* 清所有已标记按钮（CSS 扫描，不依赖变量） */
+      document.querySelectorAll('.is-playing, .is-loading, .is-audio-playing').forEach(function (el) {
+        el.classList.remove('is-playing', 'is-loading', 'is-audio-playing');
+      });
       if (btn && btn.classList) btn.classList.add('is-playing');
       Speaker.speak(text, {
-        onend: function () { if (btn && btn.classList) btn.classList.remove('is-playing'); }
+        onend: function () {
+          document.querySelectorAll('.is-playing, .is-loading, .is-audio-playing').forEach(function (el) {
+            el.classList.remove('is-playing', 'is-loading', 'is-audio-playing');
+          });
+        }
       });
+      /* Speaker.speak 同步触发 stop/'tts:end' 可能清状态——重断言 */
+      if (btn && btn.classList) btn.classList.add('is-playing');
     }
   };
 
@@ -103,4 +115,17 @@
   };
 
   global.Util = Util;
+
+  /* 播放状态事件驱动（tts.js 派发）：三态联动到当前触发按钮 */
+  document.addEventListener('tts:loading', function () {
+    document.querySelectorAll('.is-playing').forEach(function (el) { el.classList.remove('is-playing'); el.classList.add('is-loading'); });
+  });
+  document.addEventListener('tts:playing', function () {
+    document.querySelectorAll('.is-loading').forEach(function (el) { el.classList.remove('is-loading'); el.classList.add('is-audio-playing'); });
+  });
+  document.addEventListener('tts:end', function () {
+    document.querySelectorAll('.is-playing, .is-loading, .is-audio-playing').forEach(function (el) {
+      el.classList.remove('is-playing', 'is-loading', 'is-audio-playing');
+    });
+  });
 })(window);

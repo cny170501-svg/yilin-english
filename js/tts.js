@@ -116,6 +116,9 @@
       if (this._audioEl) return this._audioEl;
       var a = new Audio();
       a.preload = 'auto';
+      /* 实际发声/缓冲事件 → 状态事件（按钮动画与真实播放同步） */
+      a.addEventListener('playing', function () { self._emitTts('tts:playing'); });
+      a.addEventListener('waiting', function () { self._emitTts('tts:loading'); });
       /* 语速调节不变调（Safari 前缀属性兼容） */
       try {
         a.preservesPitch = true;
@@ -143,7 +146,8 @@
 
     /* 朗读一段文本。返回 'audio'/'speech' 表示所用通道，false 表示不可用 */
     speak: function (text, opts) {
-      /* 独立朗读持有新令牌，会打断进行中的队列 */
+      /* 独立朗读持有新令牌，会打断进行中的队列；先派发 end 让被打断的按钮状态复位 */
+      this._emitTts('tts:end', text);
       return this._speakWithToken(++this._token, text, opts);
     },
 
@@ -159,6 +163,14 @@
       } catch (e) { /* 极旧浏览器无 CustomEvent：忽略，不影响播放 */ }
     },
 
+    /* 播放状态事件总线（喇叭按钮反馈/UI 状态驱动）：
+       tts:start 新朗读开始；tts:loading 音频加载中；tts:playing 实际发声；tts:end 结束/停止/被打断 */
+    _emitTts: function (type, text) {
+      try {
+        document.dispatchEvent(new CustomEvent(type, { detail: { text: String(text || '').slice(0, 80) } }));
+      } catch (e) { /* 极旧浏览器忽略 */ }
+    },
+
     /* 内部：以指定令牌朗读（队列复用同一令牌，保证链式回调不被自身作废） */
     _speakWithToken: function (token, text, opts) {
       opts = opts || {};
@@ -167,6 +179,7 @@
         return false;
       }
       var self = this;
+      this._emitTts('tts:start', text);
 
       /* 通道 1：预生成语音包（豆包同款音色，中英文均优先查找；未命中回退设备语音） */
       var url = global.AudioPack ? AudioPack.lookup(text) : null;
@@ -187,11 +200,19 @@
         var a = this._ensureAudio();
         this._stopAudio();
         this._audioMode = true;
-        a.onended = function () { finishAudio(false); };
+        a.onended = function () { self._emitTts('tts:end', text); finishAudio(false); };
         a.onerror = function () { finishAudio(true); };
         a.onabort = function () { /* stop() 主动中止：不算完成也不回退 */ };
-        a.src = url;
+        /* 同源快速重播：目标已加载时跳过换源重载（iOS 换源延迟 100-300ms 主因） */
+        var sameSrc = false;
+        try { sameSrc = (a.currentSrc || a.src || '').split('?')[0] === url.split('?')[0] && a.readyState > 0; } catch (e) { /* 忽略 */ }
+        if (sameSrc) {
+          try { a.currentTime = 0; } catch (e) { /* 忽略 */ }
+        } else {
+          a.src = url;
+        }
         this._applyRate(a, opts);
+        this._emitTts('tts:loading', text);
         try {
           var p = a.play();
           if (p && p.then) {
@@ -303,6 +324,7 @@
       if (this.supported) {
         try { synth.cancel(); } catch (e) { /* 忽略 */ }
       }
+      this._emitTts('tts:end');
     },
 
     /* 暂停/继续（音频包通道原生支持；语音合成通道部分浏览器支持有限，失败时返回 false） */

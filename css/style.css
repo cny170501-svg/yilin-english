@@ -1006,6 +1006,24 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   50% { opacity: 0.45; }
 }
 .is-playing .lucide { animation: voice-pulse 1.2s ease-in-out infinite; }
+/* 喇叭按钮即时反馈（YL-MOBILE-AUDIO-UX-FIX-01）：按压缩放/等待脉冲/播放呼吸 */
+.icon-btn, .listen-btn, .listen-btn-sm, .btn-mini {
+  transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+.icon-btn:active, .listen-btn:active, .listen-btn-sm:active, .btn-mini:active {
+  transform: scale(0.9);
+}
+.icon-btn.is-loading, .listen-btn.is-loading, .listen-btn-sm.is-loading, .btn-mini.is-loading {
+  animation: voice-wait 0.9s ease-in-out infinite;
+}
+.icon-btn.is-audio-playing, .listen-btn.is-audio-playing, .listen-btn-sm.is-audio-playing, .btn-mini.is-audio-playing {
+  background: var(--primary); color: #fff;
+  animation: voice-pulse 1.2s ease-in-out infinite;
+}
+@keyframes voice-wait {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
 .listen-btn.is-playing {
   box-shadow: 0 0 0 8px rgba(47, 111, 237, 0.16), 0 6px 18px rgba(47, 111, 237, 0.35);
 }
